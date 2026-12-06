@@ -40,7 +40,7 @@
 * **Correlogram Diagnostics:** Sample Autocorrelation ($\text{ACF}$) and exact recursive **Durbin-Levinson Partial Autocorrelation ($\text{PACF}$)** with $\pm 1.96/\sqrt{N}$ white-noise approximate bounds.
 
 ### 05 // Operations Research // Simplex Linear Programming Optimizer
-* **Ray-Verified 2D Polytope Visualizer:** Enumerates extreme vertices, tests recession-cone rays for diagonal unboundedness, shades the feasible polygon, and pinpoints $(x_1^*, x_2^*)$.
+* * **Ray-Verified 2D Polytope Visualizer:** Enumerates extreme vertices, tests recession-cone rays for diagonal unboundedness, shades the feasible polygon, and pinpoints $(x_1^\*, x_2^\*)$.
 * **N-Variable Matrix Tableau Simplex:** Pivot solver with infeasibility detection, unboundedness checks, convergence guard, and dual shadow prices ($y^*$).
 
 ---
