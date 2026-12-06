@@ -18,11 +18,11 @@
     body {
       background-color: var(--bg-void);
       color: #e2e8f0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow-x: hidden;
     }
     .font-mono-stat {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-variant-numeric: tabular-nums;
     }
     .stat-card {
@@ -71,7 +71,6 @@
       border: 2px solid #064e3b;
       cursor: pointer;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #070a10; }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
@@ -99,11 +98,11 @@
                 FS CREATIVE CORNER <span class="text-emerald-400">//</span> STAT-LAB WORKBENCH
               </h1>
               <span class="hidden sm:inline-block font-mono-stat text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
-                PRO EDITION • v3.4
+                PRO EDITION • v3.9 QR-KERNEL
               </span>
             </div>
             <p class="font-mono-stat text-[10.5px] text-slate-400">
-              Commercial Statistical Inference, Polynomial OLS, Monte Carlo &amp; Operations Research Suite
+              Statistical Inference, Householder QR Regression, Monte Carlo &amp; Operations Research Suite
             </p>
           </div>
         </div>
@@ -114,10 +113,10 @@
             DATASET: <span id="hdrDatasetName" class="text-sky-300 font-bold">SaaS_Growth_Cohort</span>
           </div>
           <div class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300">
-            SHAPE: <span id="hdrDatasetShape" class="text-emerald-300 font-bold">0 × 0</span>
+            SHAPE: <span id="hdrDatasetShape" class="text-emerald-300 font-bold">18 × 6</span>
           </div>
           <div class="hidden md:block px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300">
-            PRECISION: <span class="text-amber-300 font-bold">IEEE-754 FLOAT64</span>
+            SOLVER: <span class="text-amber-300 font-bold">HOUSEHOLDER QR • F64</span>
           </div>
           <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/35 text-slate-300">
             <span class="text-slate-400">BY:</span>
@@ -132,8 +131,11 @@
               <span>furqan_sial_</span>
             </a>
           </div>
+          <button id="resetSessionBtn" title="Clear saved browser session and restore default dataset" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/45 text-slate-300 hover:text-rose-200 cursor-pointer">
+            ↺ RESET
+          </button>
           <button id="exportAuditReportBtn" class="px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-200 font-bold cursor-pointer">
-            ⬇ EXPORT BRIEF (.MD)
+            ⬇ EXPORT FULL REPORT (.MD)
           </button>
         </div>
       </div>
@@ -144,13 +146,13 @@
           01 // DATA STUDIO &amp; SCHEMA
         </button>
         <button data-page="page-eda" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white cursor-pointer">
-          02 // EDA, BOXPLOT &amp; OLS
+          02 // EDA, BOXPLOT &amp; QR-OLS
         </button>
         <button data-page="page-dist" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white cursor-pointer">
           03 // INFERENCE, POWER &amp; CLT
         </button>
         <button data-page="page-ts" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white cursor-pointer">
-          04 // TIME SERIES &amp; ARIMA
+          04 // TIME SERIES &amp; HOLT/AR
         </button>
         <button data-page="page-lp" class="nav-pill whitespace-nowrap px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white cursor-pointer">
           05 // SIMPLEX LP OPTIMIZER
@@ -174,7 +176,7 @@
           <div class="stat-card rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
               <h2 class="font-mono-stat text-xs font-bold uppercase text-emerald-300">DATASET LOADER &amp; SANDBOX</h2>
-              <span class="font-mono-stat text-[10px] text-slate-400">LIVE IN-MEMORY</span>
+              <span id="sessionStorageBadge" class="font-mono-stat text-[10px] text-emerald-300/90">AUTO-SAVED</span>
             </div>
 
             <div class="space-y-2 font-mono-stat text-xs">
@@ -182,21 +184,21 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
                 <button data-preset="saas" class="preset-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
                   <div class="font-bold text-emerald-300">SaaS Growth &amp; CAC Cohort</div>
-                  <div class="text-[10px] text-slate-400">n=24 • MRR, Spend, Churn, Tier</div>
+                  <div class="text-[10px] text-slate-400">n=18 • MRR, Spend, Churn, Tier</div>
                 </button>
                 <button data-preset="abtest" class="preset-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
                   <div class="font-bold text-sky-300">Checkout Experiment (A/B/C)</div>
-                  <div class="text-[10px] text-slate-400">n=30 • AOV, Latency, Variant</div>
+                  <div class="text-[10px] text-slate-400">n=24 • AOV, Latency, Variant</div>
                 </button>
                 <button data-preset="manufacturing" class="preset-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
                   <div class="font-bold text-amber-300">Turbine Telemetry &amp; Yield</div>
-                  <div class="text-[10px] text-slate-400">n=28 • Temp, RPM, Output, Shift</div>
+                  <div class="text-[10px] text-slate-400">n=24 • Temp, RPM, Output, Shift</div>
                 </button>
               </div>
             </div>
 
             <div class="pt-1 border-t border-slate-800/80 space-y-2 font-mono-stat text-xs">
-              <label class="block text-[10px] text-slate-400 uppercase">Import Custom CSV File</label>
+              <label class="block text-[10px] text-slate-400 uppercase">Import Custom CSV File (Quoted Fields Supported)</label>
               <input id="csvFileInput" type="file" accept=".csv,text/csv" class="w-full text-[11px] text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-500/20 file:text-sky-300 hover:file:bg-sky-500/30 cursor-pointer" />
             </div>
 
@@ -212,11 +214,11 @@
             </div>
           </div>
 
-          <!-- Safe Recursive-Descent Formula Builder -->
+          <!-- Strict Recursive-Descent Formula Builder -->
           <div class="stat-card rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
               <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">DERIVED FEATURE ENGINE</h3>
-              <span class="font-mono-stat text-[10px] text-slate-400">NO-EVAL PARSER</span>
+              <span class="font-mono-stat text-[10px] text-slate-400">VALIDATED PARSER</span>
             </div>
             <div class="space-y-2 font-mono-stat text-xs">
               <div>
@@ -234,7 +236,7 @@
           </div>
         </div>
 
-        <!-- Right Area: Schema Quality Audit + Editable Data Grid + Auto-Python -->
+        <!-- Right Area: Schema Quality Audit + Editable Data Grid + Dynamic Auto-Python -->
         <div class="lg:col-span-8 space-y-4">
           <!-- Schema & Data Quality Audit Table -->
           <div class="stat-card rounded-2xl p-4 space-y-3">
@@ -266,7 +268,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
               <div>
                 <h3 class="font-mono-stat text-xs font-bold uppercase text-emerald-300">INTERACTIVE SPREADSHEET EDITOR</h3>
-                <p class="font-mono-stat text-[10px] text-slate-400">Click any cell to edit values live; all downstream charts &amp; regressions update automatically</p>
+                <p class="font-mono-stat text-[10px] text-slate-400">Click any cell to edit values live; auto-saved to browser storage &amp; CSV exportable</p>
               </div>
               <div class="flex items-center gap-2 font-mono-stat text-[10.5px]">
                 <button id="addRowBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">+ ROW</button>
@@ -281,22 +283,25 @@
             </div>
           </div>
 
-          <!-- Reproducible Python Pipeline Generator -->
+          <!-- Dynamic Reproducible Python Pipeline Generator -->
           <div class="stat-card rounded-2xl p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-              <h3 class="font-mono-stat text-xs font-bold uppercase text-amber-300">REPRODUCIBLE PYTHON (PANDAS / SCIPY / STATSMODELS) SCRIPT</h3>
+              <div>
+                <h3 class="font-mono-stat text-xs font-bold uppercase text-amber-300">LIVE REPRODUCIBLE PYTHON SCRIPT (SYNCED TO ACTIVE SETTINGS)</h3>
+                <p class="font-mono-stat text-[9.5px] text-slate-400">Mirrors your selected Target KPI, Polynomial Degree, Segment Test &amp; Forecasting Model</p>
+              </div>
               <button id="copyPythonBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 font-mono-stat text-[10px] text-amber-200 cursor-pointer">
                 COPY SCRIPT
               </button>
             </div>
-            <pre id="pythonCodeBlock" class="stat-subpanel rounded-xl p-3 font-mono-stat text-[10.5px] text-slate-300 overflow-x-auto max-h-48"></pre>
+            <pre id="pythonCodeBlock" class="stat-subpanel rounded-xl p-3 font-mono-stat text-[10.5px] text-slate-300 overflow-x-auto max-h-56"></pre>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         PAGE 02: EDA, TUKEY BOXPLOT, CORRELATION & POLYNOMIAL OLS (d=1, 2, 3)
+         PAGE 02: EDA, TUKEY BOXPLOT, CORRELATION & HOUSEHOLDER QR OLS
          ====================================================================== -->
     <section id="page-eda" class="page-view hidden space-y-5">
       <!-- Summary KPI Strip -->
@@ -307,7 +312,7 @@
         <div class="stat-card rounded-2xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">EMPIRICAL HISTOGRAM &amp; KDE DENSITY</h3>
+              <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">EMPIRICAL HISTOGRAM &amp; NORMAL DENSITY</h3>
               <p id="histSubtitle" class="font-mono-stat text-[10px] text-slate-400"></p>
             </div>
             <select id="edaDistColSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 font-mono-stat text-[11px] text-white outline-none"></select>
@@ -330,13 +335,13 @@
         </div>
       </div>
 
-      <!-- Row 2: Polynomial Regression (d=1, 2, 3) + Scenario Prediction X₀ & Correlation Matrix -->
+      <!-- Row 2: Householder QR Polynomial Regression (d=1, 2, 3) + Scenario Prediction X₀ -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 stat-card rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
             <div>
-              <h3 class="font-mono-stat text-xs font-bold uppercase text-amber-300">POLYNOMIAL OLS REGRESSION &amp; SCENARIO FORECAST (X₀ → Ŷ₀)</h3>
-              <p class="font-mono-stat text-[10px] text-slate-400">Exact Normal Equations (XᵀX)⁻¹Xᵀy with 95% Confidence Band &amp; Scenario Point</p>
+              <h3 class="font-mono-stat text-xs font-bold uppercase text-amber-300">HOUSEHOLDER QR POLYNOMIAL OLS &amp; LEVERAGE BANDS</h3>
+              <p class="font-mono-stat text-[10px] text-slate-400">Orthogonal QR decomposition with Student-t 95% Mean CI (dashed) &amp; Prediction PI (dotted)</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 font-mono-stat text-[10.5px]">
               <select id="olsXSelect" title="Predictor X" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-sky-300 outline-none"></select>
@@ -354,19 +359,19 @@
 
           <!-- Scenario Prediction Bar & Equation Readout -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center stat-subpanel rounded-xl p-3 font-mono-stat text-[11px]">
-            <div class="sm:col-span-5 flex items-center gap-2">
+            <div class="sm:col-span-4 flex items-center gap-2">
               <label class="text-slate-400 whitespace-nowrap">Scenario X₀:</label>
               <input id="olsScenarioXInput" type="number" step="any" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-amber-300 font-bold outline-none" />
             </div>
-            <div id="olsScenarioReadout" class="sm:col-span-7 text-right text-emerald-300 font-bold"></div>
+            <div id="olsScenarioReadout" class="sm:col-span-8 text-right text-emerald-300 font-bold"></div>
           </div>
           <div id="olsEquationReadout" class="stat-subpanel rounded-xl p-2.5 font-mono-stat text-[10.5px] text-slate-300 space-y-1"></div>
         </div>
 
         <div class="lg:col-span-5 stat-card rounded-2xl p-4 space-y-3">
           <div class="border-b border-slate-800 pb-2">
-            <h3 class="font-mono-stat text-xs font-bold uppercase text-white">PEARSON CORRELATION &amp; MULTICOLLINEARITY (VIF)</h3>
-            <p class="font-mono-stat text-[10px] text-slate-400">Pairwise r-matrix &amp; Variance Inflation Factors across numeric variables</p>
+            <h3 class="font-mono-stat text-xs font-bold uppercase text-white">PAIRWISE CORRELATION &amp; MULTICOLLINEARITY (VIF)</h3>
+            <p class="font-mono-stat text-[10px] text-slate-400">Complete-case pairwise r-matrix &amp; Variance Inflation Factors</p>
           </div>
           <canvas id="corrHeatmapCanvas" class="w-full h-56 rounded-xl bg-[#05080f] border border-slate-800/90 block"></canvas>
           <div id="vifSummaryBox" class="stat-subpanel rounded-xl p-3 font-mono-stat text-[10.5px] space-y-1"></div>
@@ -394,8 +399,8 @@
         <div class="lg:col-span-6 stat-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <div>
-              <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">CONVERSION RATE A/B TEST (TWO PROPORTIONS)</h3>
-              <p class="font-mono-stat text-[10px] text-slate-400">Pooled Z-test, Relative Lift &amp; Newcombe 95% Confidence Interval</p>
+              <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">CONVERSION RATE A/B TEST (NEWCOMBE WILSON CI)</h3>
+              <p class="font-mono-stat text-[10px] text-slate-400">Pooled Z-test, Relative Lift &amp; Exact Newcombe Method-10 95% Confidence Interval</p>
             </div>
             <span class="font-mono-stat text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">CRO ENGINE</span>
           </div>
@@ -448,8 +453,8 @@
         <div class="lg:col-span-7 stat-card rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
             <div>
-              <h3 class="font-mono-stat text-xs font-bold uppercase text-emerald-300">SAMPLE SIZE &amp; STATISTICAL POWER CURVE PLANNER</h3>
-              <p class="font-mono-stat text-[10px] text-slate-400">Minimum required n/arm &amp; live Power (1 - β) trajectory across sample sizes</p>
+              <h3 class="font-mono-stat text-xs font-bold uppercase text-emerald-300">SAMPLE SIZE &amp; POWER CURVE PLANNER (NORMAL APPROX.)</h3>
+              <p class="font-mono-stat text-[10px] text-slate-400">Asymptotic normal approximation for n/arm &amp; Power (1 - β) trajectory across sample sizes</p>
             </div>
             <div class="flex items-center gap-2 font-mono-stat text-[10.5px]">
               <label class="text-slate-400">Cohen's d:</label>
@@ -532,7 +537,7 @@
           <!-- Hypothesis Power Overlay Controls -->
           <div class="stat-subpanel rounded-xl p-3 space-y-2.5 border-amber-500/25">
             <label class="flex items-center justify-between font-mono-stat text-[11px] font-bold text-amber-300 cursor-pointer">
-              <span>H₀ vs. H₁ Power Overlay</span>
+              <span>H₀ vs. H₁ Power Overlay (Sampling Mean)</span>
               <input id="htModeToggle" type="checkbox" checked class="accent-amber-400 cursor-pointer" />
             </label>
             <div id="htControlsBody" class="space-y-2 transition-opacity">
@@ -573,12 +578,13 @@
                 <h4 class="font-mono-stat text-xs font-bold uppercase text-white">
                   PROBABILITY DENSITY / MASS FUNCTION &amp; MONTE CARLO EMPIRICAL HISTOGRAM
                 </h4>
-                <p id="distFormulaSubtitle" class="font-mono-stat text-[10px] text-slate-400"></p>
+                <p id="distFormulaSubtitle" class="font-mono-stat text-[10px] text-amber-300"></p>
               </div>
-              <div class="flex items-center gap-3 font-mono-stat text-[10px]">
-                <span class="text-sky-300">● Theoretical PDF/PMF</span>
+              <div class="flex flex-wrap items-center gap-3 font-mono-stat text-[10px]">
+                <span class="text-sky-300">● Theoretical / H₀ PDF</span>
                 <span class="text-emerald-300">■ MC Sample</span>
-                <span class="text-rose-400">■ Tail α / p-Area</span>
+                <span class="text-rose-400">■ Tail α / Cutoff</span>
+                <span class="text-amber-300">⋯ H₁ Power</span>
               </div>
             </div>
             <canvas id="distMainCanvas" class="w-full h-60 rounded-xl bg-[#05080f] border border-slate-800/90 block"></canvas>
@@ -617,20 +623,20 @@
     </section>
 
     <!-- ======================================================================
-         PAGE 04: TIME SERIES & HOLT-WINTERS / AR(p) FORECASTING ENGINE
+         PAGE 04: TIME SERIES & HOLT LINEAR / AR(2) FORECASTING ENGINE
          ====================================================================== -->
     <section id="page-ts" class="page-view hidden space-y-5">
       <div class="stat-card rounded-2xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">TIME SERIES FORECASTING, DECOMPOSITION &amp; DURBIN-LEVINSON PACF</h3>
-            <p class="font-mono-stat text-[10px] text-slate-400">Holt Linear Trend Smoothing, Autoregressive AR(2) &amp; 95% Prediction Fan</p>
+            <h3 class="font-mono-stat text-xs font-bold uppercase text-sky-300">TIME SERIES FORECASTING &amp; DURBIN-LEVINSON PACF</h3>
+            <p class="font-mono-stat text-[10px] text-slate-400">One-Step-Ahead Holt Linear Smoothing, Stationary-Checked AR(2), Drift &amp; 95% Prediction Fan</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 font-mono-stat text-[11px]">
             <select id="tsColSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-emerald-300 outline-none"></select>
             <select id="tsModelSelect" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-sky-300 outline-none">
               <option value="holt" selected>Holt Linear Exponential Smoothing</option>
-              <option value="ar2">Autoregressive AR(2) Yule-Walker</option>
+              <option value="ar2">Autoregressive AR(2) QR-OLS</option>
               <option value="drift">Random Walk with Drift</option>
             </select>
             <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1">
@@ -641,19 +647,20 @@
         </div>
 
         <div id="tsMetricsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="tsDiagnosticsNote" class="font-mono-stat text-[10.5px] text-slate-300"></div>
         <canvas id="tsForecastCanvas" class="w-full h-64 rounded-xl bg-[#05080f] border border-slate-800/90 block"></canvas>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="stat-card rounded-2xl p-4 space-y-2">
           <h4 class="font-mono-stat text-xs font-bold uppercase text-emerald-300">AUTOCORRELATION FUNCTION (ACF)</h4>
-          <p class="font-mono-stat text-[10px] text-slate-400">Sample lag correlations ρ(k) with ±1.96/√N Bartlett 95% white-noise bounds</p>
+          <p class="font-mono-stat text-[10px] text-slate-400">Sample lag correlations ρ(k) with ±1.96/√N white-noise approximate 95% bounds</p>
           <canvas id="acfCanvas" class="w-full h-48 rounded-xl bg-[#05080f] border border-slate-800/90 block"></canvas>
         </div>
 
         <div class="stat-card rounded-2xl p-4 space-y-2">
           <h4 class="font-mono-stat text-xs font-bold uppercase text-amber-300">PARTIAL AUTOCORRELATION (DURBIN-LEVINSON PACF)</h4>
-          <p class="font-mono-stat text-[10px] text-slate-400">Exact recursive Durbin-Levinson φ(k,k) for AR(p) order identification</p>
+          <p class="font-mono-stat text-[10px] text-slate-400">Exact recursive Durbin-Levinson φ(k,k) with ±1.96/√N white-noise approximate bounds</p>
           <canvas id="pacfCanvas" class="w-full h-48 rounded-xl bg-[#05080f] border border-slate-800/90 block"></canvas>
         </div>
       </div>
@@ -667,7 +674,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
             <h3 class="font-mono-stat text-xs font-bold uppercase text-emerald-300">OPERATIONS RESEARCH // SIMPLEX LINEAR PROGRAMMING SOLVER</h3>
-            <p class="font-mono-stat text-[10px] text-slate-400">Switch between 2D Feasible Polytope Geometry &amp; Multi-Variable Tableau Simplex</p>
+            <p class="font-mono-stat text-[10px] text-slate-400">2D Feasible Polytope Geometry (Ray-Verified) &amp; N-Variable Tableau Simplex with Convergence Guard</p>
           </div>
           <div class="flex items-center gap-2 font-mono-stat text-[11px]">
             <button id="lpMode2dBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 font-bold cursor-pointer">
@@ -697,7 +704,7 @@
             </div>
 
             <div class="stat-subpanel rounded-xl p-3 space-y-2">
-              <div class="text-[10px] text-sky-300 font-bold uppercase">Linear Constraints (a₁x₁ + a₂x₂ ≤ b)</div>
+              <div class="text-[10px] text-sky-300 font-bold uppercase">Linear Constraints (a₁x₁ + a₂x₂ ≤ b, x ≥ 0)</div>
               <div class="grid grid-cols-3 gap-1.5 items-center">
                 <input id="lpA11" type="number" value="2" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white" />
                 <input id="lpA12" type="number" value="1" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white" />
@@ -714,7 +721,7 @@
                 <input id="lpB3" type="number" value="40" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-amber-300" />
               </div>
               <button id="solveLp2dBtn" class="w-full py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-200 font-bold cursor-pointer">
-                ▶ SOLVE 2D POLYTOPE &amp; SHADOW PRICES
+                ▶ SOLVE 2D POLYTOPE &amp; FEASIBILITY
               </button>
             </div>
             <div id="lp2dResultBox" class="stat-subpanel rounded-xl p-3 space-y-1"></div>
@@ -777,9 +784,9 @@
   <footer class="border-t border-slate-800/90 bg-[#05080f] mt-10">
     <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 md:grid-cols-3 gap-6 font-mono-stat text-[11px]">
       <div class="space-y-1.5">
-        <div class="text-white font-bold tracking-wide">FS CREATIVE CORNER // STAT-LAB PRO</div>
+        <div class="text-white font-bold tracking-wide">FS CREATIVE CORNER // STAT-LAB PRO v3.9</div>
         <p class="text-slate-400 text-[10.5px] leading-relaxed">
-          Enterprise-grade client-side quantitative decision suite by FS Creative Corner. Zero server latency—all matrix inversions, incomplete Beta/Gamma integrals, and Simplex pivots execute locally in Float64 precision.
+          Client-side quantitative decision suite by FS Creative Corner. Designed for exploratory data analysis, statistical education, and decision prototyping; independently validate mission-critical outputs against SciPy/Statsmodels.
         </p>
       </div>
 
@@ -787,9 +794,9 @@
         <div class="text-emerald-300 font-bold uppercase text-[10.5px]">QUICK MODULE JUMP</div>
         <div class="grid grid-cols-2 gap-1 text-[10.5px] text-slate-400">
           <button data-page="page-data" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 01 Data &amp; Schema Audit</button>
-          <button data-page="page-eda" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 02 Tukey Boxplot &amp; OLS</button>
+          <button data-page="page-eda" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 02 Tukey Boxplot &amp; QR-OLS</button>
           <button data-page="page-dist" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 03 Inference &amp; Power Curve</button>
-          <button data-page="page-ts" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 04 Holt-Winters &amp; PACF</button>
+          <button data-page="page-ts" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 04 Holt/AR &amp; PACF</button>
           <button data-page="page-lp" class="footer-nav text-left hover:text-emerald-300 cursor-pointer">→ 05 Simplex LP Optimizer</button>
         </div>
       </div>
@@ -815,19 +822,28 @@
   </footer>
 
   <!-- ======================================================================
-       COMPLETE EMBEDDED STATISTICAL & NUMERICAL JAVASCRIPT KERNEL
+       COMPLETE EMBEDDED STATISTICAL & NUMERICAL JAVASCRIPT KERNEL (v3.9)
        ====================================================================== -->
   <script>
     (function () {
       'use strict';
 
       // ----------------------------------------------------------------------
-      // 1. CORE FORMATTING & UI UTILITIES
+      // 1. CORE FORMATTING, SECURITY ESCAPING & UI UTILITIES
       // ----------------------------------------------------------------------
       function fmt(val, digits = 3) {
         if (val === null || val === undefined || Number.isNaN(val)) return '—';
         if (!Number.isFinite(val)) return val > 0 ? '+∞' : '-∞';
         return Number(val).toFixed(digits);
+      }
+
+      function escapeHtml(raw) {
+        return String(raw ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function showToast(msg) {
@@ -836,7 +852,18 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
       function setupHiDpiCanvas(canvas) {
@@ -955,6 +982,16 @@
         return t >= 0 ? 1 - 0.5 * ib : 0.5 * ib;
       }
 
+      function studentTInv(p, df) {
+        if (df > 200) return normalInv(p);
+        let lo = -30, hi = 30;
+        for (let i = 0; i < 60; i++) {
+          const mid = 0.5 * (lo + hi);
+          if (studentTCdf(mid, df) < p) lo = mid; else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+      }
+
       function studentTPdf(t, df) {
         const num = Math.exp(logGamma((df + 1) / 2) - logGamma(df / 2));
         return (num / Math.sqrt(df * Math.PI)) * Math.pow(1 + (t * t) / df, -(df + 1) / 2);
@@ -1012,7 +1049,7 @@
       }
 
       // ----------------------------------------------------------------------
-      // 3. LINEAR ALGEBRA & MOMENT HELPERS
+      // 3. ORTHOGONAL HOUSEHOLDER QR DECOMPOSITION & LINEAR ALGEBRA
       // ----------------------------------------------------------------------
       function invertMatrix(M) {
         const n = M.length;
@@ -1035,18 +1072,67 @@
       }
 
       function solveOLS(X, y) {
-        const n = X.length, p = X[0].length;
-        const XtX = Array.from({ length: p }, () => Array(p).fill(0));
-        const Xty = Array(p).fill(0);
-        for (let i = 0; i < n; i++) {
-          for (let j = 0; j < p; j++) {
-            Xty[j] += X[i][j] * y[i];
-            for (let k = 0; k < p; k++) XtX[j][k] += X[i][j] * X[i][k];
+        const n = X.length;
+        if (n === 0) return null;
+        const p = X[0].length;
+        if (n < p) return null;
+
+        const R = X.map(row => [...row]);
+        const qty = [...y];
+
+        for (let k = 0; k < p; k++) {
+          let normSq = 0;
+          for (let i = k; i < n; i++) normSq += R[i][k] * R[i][k];
+          const norm = Math.sqrt(normSq);
+          if (norm < 1e-11) return null;
+
+          const alpha = R[k][k] >= 0 ? -norm : norm;
+          const v = Array(n).fill(0);
+          v[k] = R[k][k] - alpha;
+          for (let i = k + 1; i < n; i++) v[i] = R[i][k];
+
+          let vNormSq = 0;
+          for (let i = k; i < n; i++) vNormSq += v[i] * v[i];
+          if (vNormSq < 1e-24) continue;
+
+          for (let j = k; j < p; j++) {
+            let dot = 0;
+            for (let i = k; i < n; i++) dot += v[i] * R[i][j];
+            const scale = (2 * dot) / vNormSq;
+            for (let i = k; i < n; i++) R[i][j] -= scale * v[i];
+          }
+
+          let dotY = 0;
+          for (let i = k; i < n; i++) dotY += v[i] * qty[i];
+          const scaleY = (2 * dotY) / vNormSq;
+          for (let i = k; i < n; i++) qty[i] -= scaleY * v[i];
+        }
+
+        const beta = Array(p).fill(0);
+        for (let i = p - 1; i >= 0; i--) {
+          if (Math.abs(R[i][i]) < 1e-11) return null;
+          let sum = qty[i];
+          for (let j = i + 1; j < p; j++) sum -= R[i][j] * beta[j];
+          beta[i] = sum / R[i][i];
+        }
+
+        const Rinv = Array.from({ length: p }, () => Array(p).fill(0));
+        for (let i = p - 1; i >= 0; i--) {
+          Rinv[i][i] = 1 / R[i][i];
+          for (let j = i + 1; j < p; j++) {
+            let s = 0;
+            for (let k = i + 1; k <= j; k++) s += R[i][k] * Rinv[k][j];
+            Rinv[i][j] = -s / R[i][i];
           }
         }
-        const inv = invertMatrix(XtX);
-        if (!inv) return null;
-        const beta = inv.map(row => row.reduce((acc, v, j) => acc + v * Xty[j], 0));
+        const invXtX = Array.from({ length: p }, (_, i) =>
+          Array.from({ length: p }, (_, j) => {
+            let s = 0;
+            for (let k = Math.max(i, j); k < p; k++) s += Rinv[i][k] * Rinv[j][k];
+            return s;
+          })
+        );
+
         const yHat = X.map(row => row.reduce((acc, v, j) => acc + v * beta[j], 0));
         const yMean = y.reduce((a, b) => a + b, 0) / n;
         let ssRes = 0, ssTot = 0;
@@ -1056,9 +1142,10 @@
         }
         const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
         const adjR2 = n > p ? 1 - ((1 - r2) * (n - 1)) / (n - p) : r2;
-        const mse = n > p ? ssRes / (n - p) : ssRes / Math.max(1, n);
-        const se = inv.map((row, j) => Math.sqrt(Math.max(0, mse * row[j])));
-        return { beta, yHat, r2, adjR2, mse, se, invXtX: inv };
+        const dfResid = Math.max(1, n - p);
+        const mse = ssRes / dfResid;
+        const se = invXtX.map((row, j) => Math.sqrt(Math.max(0, mse * row[j])));
+        return { beta, yHat, r2, adjR2, mse, se, invXtX, dfResid };
       }
 
       function computeColumnMoments(rawArr) {
@@ -1080,8 +1167,10 @@
       }
 
       // ----------------------------------------------------------------------
-      // 4. APPLICATION DATASET STATE & SAFE FORMULA PARSER
+      // 4. APPLICATION DATASET STATE, PERSISTENCE & RFC-4180 CSV PARSER
       // ----------------------------------------------------------------------
+      const STORAGE_KEY = 'fs_statlab_workbench_v3_9';
+
       const PRESET_DATASETS = {
         saas: {
           name: 'SaaS_Growth_Cohort',
@@ -1140,15 +1229,101 @@
         }
       };
 
-      const appData = {
-        name: 'SaaS_Growth_Cohort',
-        rows: JSON.parse(JSON.stringify(PRESET_DATASETS.saas.rows)),
-        cols: [],
-        numericCols: [],
-        catCols: [],
-        targetKpi: '',
-        groupCol: ''
-      };
+      function loadInitialState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+              return {
+                name: String(parsed.name || 'Saved_Session'),
+                rows: parsed.rows,
+                cols: [],
+                numericCols: [],
+                catCols: [],
+                targetKpi: String(parsed.targetKpi || ''),
+                groupCol: String(parsed.groupCol || '')
+              };
+            }
+          }
+        } catch (_) {}
+        return {
+          name: 'SaaS_Growth_Cohort',
+          rows: JSON.parse(JSON.stringify(PRESET_DATASETS.saas.rows)),
+          cols: [],
+          numericCols: [],
+          catCols: [],
+          targetKpi: '',
+          groupCol: ''
+        };
+      }
+
+      const appData = loadInitialState();
+
+      function saveSessionToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            name: appData.name,
+            rows: appData.rows,
+            targetKpi: appData.targetKpi,
+            groupCol: appData.groupCol
+          }));
+          const badge = document.getElementById('sessionStorageBadge');
+          if (badge) badge.textContent = 'SESSION SAVED';
+        } catch (_) {}
+      }
+
+      function parseCsvRfc4180(text) {
+        const records = [];
+        let row = [], field = '', inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              records.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              records.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          records.push(row);
+        }
+        return records.filter(r => r.some(cell => cell !== ''));
+      }
+
+      function encodeCsvField(raw) {
+        const str = String(raw ?? '');
+        if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }
 
       function inferSchema() {
         if (!appData.rows.length) return;
@@ -1181,47 +1356,285 @@
         }
       }
 
-      // Safe recursive-descent arithmetic parser supporting [Column] references
-      function evaluateFormulaSafe(expr, row) {
-        const substituted = expr.replace(/\[([^\]]+)\]/g, (_, colName) => {
-          const val = Number(row[colName.trim()]);
-          return Number.isFinite(val) ? String(val) : '0';
+      function validateAndCompileFormula(expr, availableCols) {
+        if (!expr || !expr.trim()) throw new Error('Formula cannot be empty.');
+        if (expr.includes('[') || expr.includes(']')) {
+          let depth = 0;
+          for (const ch of expr) {
+            if (ch === '[') depth++;
+            if (ch === ']') depth--;
+            if (depth < 0) throw new Error('Unmatched closing bracket "]".');
+          }
+          if (depth !== 0) throw new Error('Unclosed column bracket "[".');
+        }
+        expr.replace(/\[([^\]]+)\]/g, (_, colName) => {
+          const clean = colName.trim();
+          if (!availableCols.includes(clean)) {
+            throw new Error(`Unknown column "[${clean}]".`);
+          }
+          return '0';
         });
-        let pos = 0;
-        const str = substituted.replace(/\s+/g, '');
-        function parseExpr() {
-          let val = parseTerm();
-          while (pos < str.length && (str[pos] === '+' || str[pos] === '-')) {
-            const op = str[pos++];
-            const right = parseTerm();
-            val = op === '+' ? val + right : val - right;
-          }
-          return val;
-        }
-        function parseTerm() {
-          let val = parseFactor();
-          while (pos < str.length && (str[pos] === '*' || str[pos] === '/')) {
-            const op = str[pos++];
-            const right = parseFactor();
-            val = op === '*' ? val * right : (right !== 0 ? val / right : NaN);
-          }
-          return val;
-        }
-        function parseFactor() {
-          if (str[pos] === '+') { pos++; return parseFactor(); }
-          if (str[pos] === '-') { pos++; return -parseFactor(); }
-          if (str[pos] === '(') {
-            pos++;
-            const val = parseExpr();
-            if (str[pos] === ')') pos++;
+
+        return function evaluateRow(row) {
+          const substituted = expr.replace(/\[([^\]]+)\]/g, (_, colName) => {
+            const val = Number(row[colName.trim()]);
+            if (!Number.isFinite(val)) return 'NaN';
+            return val < 0 ? `(${val})` : String(val);
+          });
+          let pos = 0;
+          const str = substituted.replace(/\s+/g, '');
+          if (!str) throw new Error('Empty expression.');
+
+          function parseExpr() {
+            let val = parseTerm();
+            while (pos < str.length && (str[pos] === '+' || str[pos] === '-')) {
+              const op = str[pos++];
+              const right = parseTerm();
+              val = op === '+' ? val + right : val - right;
+            }
             return val;
           }
-          const start = pos;
-          while (pos < str.length && /[0-9.]/.test(str[pos])) pos++;
-          return parseFloat(str.slice(start, pos));
+          function parseTerm() {
+            let val = parseFactor();
+            while (pos < str.length && (str[pos] === '*' || str[pos] === '/')) {
+              const op = str[pos++];
+              const right = parseFactor();
+              val = op === '*' ? val * right : (right !== 0 ? val / right : NaN);
+            }
+            return val;
+          }
+          function parseFactor() {
+            if (pos >= str.length) throw new Error('Unexpected end of expression.');
+            if (str[pos] === '+') { pos++; return parseFactor(); }
+            if (str[pos] === '-') { pos++; return -parseFactor(); }
+            if (str[pos] === '(') {
+              pos++;
+              const val = parseExpr();
+              if (str[pos] !== ')') throw new Error('Unmatched opening parenthesis "(".');
+              pos++;
+              return val;
+            }
+            if (str.slice(pos, pos + 3) === 'NaN') {
+              pos += 3;
+              return NaN;
+            }
+            const start = pos;
+            let dotCount = 0;
+            while (pos < str.length && /[0-9.]/.test(str[pos])) {
+              if (str[pos] === '.') dotCount++;
+              pos++;
+            }
+            if (start === pos || dotCount > 1) {
+              throw new Error(`Invalid token near "${str.slice(start, start + 8)}".`);
+            }
+            return parseFloat(str.slice(start, pos));
+          }
+
+          const res = parseExpr();
+          if (pos !== str.length) {
+            throw new Error(`Unexpected trailing token "${str.slice(pos)}".`);
+          }
+          return Number.isFinite(res) ? Number(res.toFixed(4)) : NaN;
+        };
+      }
+
+      // ----------------------------------------------------------------------
+      // 4B. SHARED ANALYTICAL COMPUTATION HELPERS (FOR UI, PYTHON & MD REPORT)
+      // ----------------------------------------------------------------------
+      function computeOlsSummary() {
+        const xCol = document.getElementById('olsXSelect')?.value || appData.numericCols.find(c => c !== appData.targetKpi) || appData.numericCols[0];
+        const yCol = document.getElementById('olsYSelect')?.value || appData.targetKpi;
+        const degree = parseInt(document.getElementById('polyDegreeSelect')?.value || '2', 10);
+        if (!xCol || !yCol) return null;
+
+        const pairs = appData.rows
+          .map(r => ({ x: Number(r[xCol]), y: Number(r[yCol]) }))
+          .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+        if (pairs.length < degree + 2) return null;
+
+        const xs = pairs.map(p => p.x), ys = pairs.map(p => p.y);
+        const xMean = xs.reduce((a, b) => a + b, 0) / xs.length;
+        const xSd = Math.sqrt(xs.reduce((a, b) => a + (b - xMean) ** 2, 0) / Math.max(1, xs.length - 1));
+        if (xSd < 1e-12) return null;
+
+        const Z = pairs.map(p => Array.from({ length: degree + 1 }, (_, d) => Math.pow(p.x - xMean, d)));
+        const fit = solveOLS(Z, ys);
+        if (!fit) return null;
+
+        const tCrit = studentTInv(0.975, fit.dfResid);
+        const sResid = Math.sqrt(fit.mse);
+        const evalWithUncertainty = xv => {
+          const zVec = Array.from({ length: degree + 1 }, (_, d) => Math.pow(xv - xMean, d));
+          const yHat = zVec.reduce((acc, v, d) => acc + v * fit.beta[d], 0);
+          let h0 = 0;
+          for (let i = 0; i < zVec.length; i++) {
+            for (let j = 0; j < zVec.length; j++) {
+              h0 += zVec[i] * fit.invXtX[i][j] * zVec[j];
+            }
+          }
+          h0 = Math.max(0, h0);
+          return {
+            yHat,
+            meanMargin: tCrit * sResid * Math.sqrt(h0),
+            predMargin: tCrit * sResid * Math.sqrt(1 + h0)
+          };
+        };
+
+        const xMin = Math.min(...xs), xMax = Math.max(...xs);
+        const scenInput = document.getElementById('olsScenarioXInput');
+        const x0 = parseFloat(scenInput?.value);
+        const scenEval = Number.isFinite(x0) ? evalWithUncertainty(x0) : null;
+        const terms = fit.beta.map((b, d) => d === 0 ? fmt(b, 3) : `${b >= 0 ? '+' : ''}${fmt(b, 4)}·(X-${fmt(xMean, 1)})${d > 1 ? '^' + d : ''}`).join(' ');
+
+        return { xCol, yCol, degree, pairs, xs, ys, xMean, xMin, xMax, fit, tCrit, sResid, evalWithUncertainty, x0, scenEval, terms };
+      }
+
+      function computeCorrelationAndVif() {
+        const cols = appData.numericCols.slice(0, 6);
+        const n = cols.length;
+        if (n < 2) return null;
+        const R = Array.from({ length: n }, () => Array(n).fill(1));
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const paired = [];
+            for (let k = 0; k < appData.rows.length; k++) {
+              const a = Number(appData.rows[k][cols[i]]);
+              const b = Number(appData.rows[k][cols[j]]);
+              if (Number.isFinite(a) && Number.isFinite(b)) paired.push([a, b]);
+            }
+            if (paired.length < 2) {
+              R[i][j] = R[j][i] = 0;
+              continue;
+            }
+            const meanI = paired.reduce((acc, p) => acc + p[0], 0) / paired.length;
+            const meanJ = paired.reduce((acc, p) => acc + p[1], 0) / paired.length;
+            let cov = 0, varI = 0, varJ = 0;
+            for (const [a, b] of paired) {
+              const da = a - meanI, db = b - meanJ;
+              cov += da * db;
+              varI += da * da;
+              varJ += db * db;
+            }
+            const denom = Math.sqrt(varI * varJ);
+            const r = denom > 1e-12 ? cov / denom : 0;
+            R[i][j] = R[j][i] = Math.max(-1, Math.min(1, r));
+          }
         }
-        const res = parseExpr();
-        return Number.isFinite(res) ? Number(res.toFixed(4)) : NaN;
+        const invR = invertMatrix(R);
+        const vifs = invR ? cols.map((col, idx) => ({ col, vif: invR[idx][idx] })) : null;
+        return { cols, R, vifs };
+      }
+
+      function computeGroupInferenceSummary() {
+        const metric = document.getElementById('inferMetricSelect')?.value || appData.targetKpi;
+        const gCol = appData.groupCol;
+        if (!gCol) return null;
+        const grouped = {};
+        appData.rows.forEach(r => {
+          const k = String(r[gCol] ?? 'Unknown');
+          const v = Number(r[metric]);
+          if (Number.isFinite(v)) (grouped[k] = grouped[k] || []).push(v);
+        });
+        const keys = Object.keys(grouped).filter(k => grouped[k].length >= 2);
+        if (keys.length < 2) return null;
+
+        if (keys.length === 2) {
+          const m1 = computeColumnMoments(grouped[keys[0]]);
+          const m2 = computeColumnMoments(grouped[keys[1]]);
+          const se = Math.sqrt((m1.sd ** 2) / m1.n + (m2.sd ** 2) / m2.n);
+          const tStat = se > 0 ? (m1.mean - m2.mean) / se : 0;
+          const num = ((m1.sd ** 2) / m1.n + (m2.sd ** 2) / m2.n) ** 2;
+          const den = (((m1.sd ** 2) / m1.n) ** 2) / (m1.n - 1) + (((m2.sd ** 2) / m2.n) ** 2) / (m2.n - 1);
+          const df = den > 0 ? num / den : m1.n + m2.n - 2;
+          const pVal = 2 * (1 - studentTCdf(Math.abs(tStat), df));
+          return { type: 'ttest', metric, gCol, keys, m1, m2, diff: m1.mean - m2.mean, tStat, df, pVal };
+        } else {
+          const allVals = keys.flatMap(k => grouped[k]);
+          const grandMean = allVals.reduce((a, b) => a + b, 0) / allVals.length;
+          let ssBetween = 0, ssWithin = 0;
+          const groupStats = keys.map(k => {
+            const arr = grouped[k];
+            const gm = arr.reduce((a, b) => a + b, 0) / arr.length;
+            ssBetween += arr.length * (gm - grandMean) ** 2;
+            arr.forEach(v => { ssWithin += (v - gm) ** 2; });
+            return { name: k, n: arr.length, mean: gm };
+          });
+          const df1 = keys.length - 1;
+          const df2 = allVals.length - keys.length;
+          const fStat = df2 > 0 && ssWithin > 0 ? (ssBetween / df1) / (ssWithin / df2) : 0;
+          const pVal = 1 - fCdf(fStat, df1, df2);
+          const etaSq = (ssBetween + ssWithin) > 0 ? ssBetween / (ssBetween + ssWithin) : 0;
+          return { type: 'anova', metric, gCol, keys, groupStats, df1, df2, fStat, pVal, etaSq };
+        }
+      }
+
+      function updateDynamicPythonScript() {
+        const codeEl = document.getElementById('pythonCodeBlock');
+        if (!codeEl) return;
+
+        const defaultX = appData.numericCols.find(c => c !== appData.targetKpi) || appData.numericCols[0] || 'X';
+        const xCol = document.getElementById('olsXSelect')?.value || defaultX;
+        const yCol = document.getElementById('olsYSelect')?.value || appData.targetKpi || 'Y';
+        const degree = parseInt(document.getElementById('polyDegreeSelect')?.value || '2', 10);
+        const inferMetric = document.getElementById('inferMetricSelect')?.value || yCol;
+        const gCol = appData.groupCol;
+        const tsCol = document.getElementById('tsColSelect')?.value || yCol;
+        const tsModel = document.getElementById('tsModelSelect')?.value || 'holt';
+        const horizon = Math.min(24, Math.max(2, parseInt(document.getElementById('tsHorizonInput')?.value || '8', 10)));
+
+        let groupSnippet = `# 3. Segment Hypothesis Test (Select a categorical Group column in UI to enable)`;
+        if (gCol) {
+          groupSnippet = `# 3. Segment Hypothesis Test on "${inferMetric}" grouped by "${gCol}"
+groups = [g["${inferMetric}"].dropna().values for _, g in df.groupby("${gCol}") if len(g) >= 2]
+if len(groups) == 2:
+    t_stat, p_seg = stats.ttest_ind(groups[0], groups[1], equal_var=False)
+    print(f"Welch's t-test (${gCol}): t = {t_stat:.4f}, p = {p_seg:.4e}")
+elif len(groups) > 2:
+    f_stat, p_seg = stats.f_oneway(*groups)
+    print(f"One-Way ANOVA (${gCol}): F = {f_stat:.4f}, p = {p_seg:.4e}")`;
+        }
+
+        let tsSnippet = '';
+        if (tsModel === 'holt') {
+          tsSnippet = `# 4. Holt Linear Exponential Smoothing Forecast (h=${horizon}) on "${tsCol}"
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+series = df["${tsCol}"].dropna().reset_index(drop=True)
+holt_fit = ExponentialSmoothing(series, trend="add", damped_trend=False).fit(smoothing_level=0.65, smoothing_trend=0.25)
+print("Holt Forecast:\\n", holt_fit.forecast(${horizon}))`;
+        } else if (tsModel === 'ar2') {
+          tsSnippet = `# 4. Autoregressive AR(2) Forecast (h=${horizon}) on "${tsCol}"
+from statsmodels.tsa.ar_model import AutoReg
+series = df["${tsCol}"].dropna().reset_index(drop=True)
+ar2_fit = AutoReg(series, lags=2).fit()
+print(ar2_fit.summary())
+print("AR(2) Forecast:\\n", ar2_fit.forecast(steps=${horizon}))`;
+        } else {
+          tsSnippet = `# 4. Random Walk with Drift Forecast (h=${horizon}) on "${tsCol}"
+series = df["${tsCol}"].dropna().reset_index(drop=True)
+drift = (series.iloc[-1] - series.iloc[0]) / (len(series) - 1)
+forecast = [series.iloc[-1] + h * drift for h in range(1, ${horizon} + 1)]
+print(f"Drift = {drift:.4f} | Forecast = {forecast}")`;
+        }
+
+        codeEl.textContent =
+`import pandas as pd
+import numpy as np
+from scipy import stats
+
+# 1. Load & Profile Dataset (${appData.name}: ${appData.rows.length} rows x ${appData.cols.length} cols)
+df = pd.read_csv("${appData.name.toLowerCase()}.csv")
+print(df.describe().T[["count", "mean", "std", "50%", "max"]])
+
+# 2. Centered Polynomial OLS (Degree d=${degree}: ${xCol} -> ${yCol}) & Pairwise Pearson r
+sub = df[["${xCol}", "${yCol}"]].dropna()
+x_centered = sub["${xCol}"] - sub["${xCol}"].mean()
+coeffs = np.polyfit(x_centered, sub["${yCol}"], deg=${degree})
+r_val, p_val = stats.pearsonr(sub["${xCol}"], sub["${yCol}"])
+print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Degree-${degree} Centered Coeffs = {coeffs}")
+
+${groupSnippet}
+
+${tsSnippet}`;
       }
 
       // ----------------------------------------------------------------------
@@ -1229,14 +1642,14 @@
       // ----------------------------------------------------------------------
       function renderDataStudio() {
         inferSchema();
+        saveSessionToStorage();
         document.getElementById('hdrDatasetName').textContent = appData.name;
         document.getElementById('hdrDatasetShape').textContent = `${appData.rows.length} × ${appData.cols.length}`;
 
-        // Populate dropdowns
         const fillSelect = (id, items, selected) => {
           const el = document.getElementById(id);
           if (!el) return;
-          el.innerHTML = items.map(c => `<option value="${c}" ${c === selected ? 'selected' : ''}>${c}</option>`).join('');
+          el.innerHTML = items.map(c => `<option value="${escapeHtml(c)}" ${c === selected ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
         };
         fillSelect('targetKpiSelect', appData.numericCols, appData.targetKpi);
         fillSelect('groupColSelect', ['(None)', ...appData.catCols], appData.groupCol || '(None)');
@@ -1247,7 +1660,6 @@
         fillSelect('inferMetricSelect', appData.numericCols, appData.targetKpi);
         fillSelect('tsColSelect', appData.numericCols, appData.targetKpi);
 
-        // Schema Audit Table
         const auditBody = document.getElementById('schemaAuditBody');
         let totalMissing = 0;
         auditBody.innerHTML = appData.cols.map(col => {
@@ -1255,7 +1667,7 @@
           let missing = 0;
           const uniq = new Set();
           appData.rows.forEach(r => {
-            if (r[col] === '' || r[col] === null || r[col] === undefined) missing++;
+            if (r[col] === '' || r[col] === null || r[col] === undefined || Number.isNaN(r[col])) missing++;
             else uniq.add(String(r[col]));
           });
           totalMissing += missing;
@@ -1267,11 +1679,11 @@
             const counts = {};
             appData.rows.forEach(r => { counts[r[col]] = (counts[r[col]] || 0) + 1; });
             const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-            bounds = top ? `Mode: "${top[0]}" (${top[1]})` : '—';
+            bounds = top ? `Mode: "${escapeHtml(top[0])}" (${top[1]})` : '—';
           }
           return `
             <tr class="hover:bg-slate-900/60">
-              <td class="py-1.5 px-2 font-bold text-white">${col}</td>
+              <td class="py-1.5 px-2 font-bold text-white">${escapeHtml(col)}</td>
               <td class="py-1.5 px-2">
                 <span class="px-1.5 py-0.5 rounded text-[10px] ${isNum ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-300'}">
                   ${isNum ? 'FLOAT64' : 'CATEGORY'}
@@ -1286,42 +1698,25 @@
         document.getElementById('schemaSummaryBadge').textContent =
           `${appData.numericCols.length} NUM • ${appData.catCols.length} CAT • ${totalMissing} MISSING`;
 
-        // Spreadsheet Grid
         const head = document.getElementById('dataGridHead');
         const body = document.getElementById('dataGridBody');
-        head.innerHTML = `<tr><th class="py-2 px-2.5 text-slate-500">#</th>${appData.cols.map(c => `<th class="py-2 px-2.5">${c}</th>`).join('')}</tr>`;
+        head.innerHTML = `<tr><th class="py-2 px-2.5 text-slate-500">#</th>${appData.cols.map(c => `<th class="py-2 px-2.5">${escapeHtml(c)}</th>`).join('')}</tr>`;
         body.innerHTML = appData.rows.map((row, rIdx) => `
           <tr class="hover:bg-slate-900/50">
             <td class="py-1.5 px-2.5 text-slate-500">${rIdx + 1}</td>
             ${appData.cols.map(col => `
-              <td contenteditable="true" data-r="${rIdx}" data-c="${col}" class="cell-edit py-1.5 px-2.5 text-slate-200 outline-none focus:bg-sky-500/20 focus:text-white">
-                ${row[col] ?? ''}
+              <td contenteditable="true" data-r="${rIdx}" data-c="${escapeHtml(col)}" class="cell-edit py-1.5 px-2.5 text-slate-200 outline-none focus:bg-sky-500/20 focus:text-white">
+                ${escapeHtml(row[col] ?? '')}
               </td>
             `).join('')}
           </tr>
         `).join('');
 
-        // Reproducible Python Code
-        const xCol = defaultX || 'X';
-        const yCol = appData.targetKpi || 'Y';
-        document.getElementById('pythonCodeBlock').textContent =
-`import pandas as pd
-import numpy as np
-from scipy import stats
-
-# 1. Load & Profile Dataset (${appData.name}: ${appData.rows.length} rows x ${appData.cols.length} cols)
-df = pd.read_csv("${appData.name.toLowerCase()}.csv")
-print(df.describe().T[["count", "mean", "std", "50%", "max"]])
-
-# 2. Polynomial OLS Fit (Degree d=2) & Correlation
-x, y = df["${xCol}"].dropna(), df["${yCol}"].dropna()
-coeffs = np.polyfit(x, y, deg=2)
-r_val, p_val = stats.pearsonr(x, y)
-print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
+        updateDynamicPythonScript();
       }
 
       // ----------------------------------------------------------------------
-      // 6. PAGE 02 RENDERER: EDA, TUKEY BOXPLOT, CORRELATION & POLY OLS (d=1,2,3)
+      // 6. PAGE 02 RENDERER: EDA, TUKEY BOXPLOT, PAIRWISE CORR & QR-OLS
       // ----------------------------------------------------------------------
       function renderEdaModule() {
         const target = document.getElementById('edaDistColSelect')?.value || appData.targetKpi;
@@ -1344,7 +1739,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           `).join('');
         }
 
-        // Histogram + KDE
         const histSetup = setupHiDpiCanvas(document.getElementById('edaHistCanvas'));
         if (histSetup && m.n > 1) {
           const { ctx, w, h } = histSetup;
@@ -1377,7 +1771,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             ctx.strokeRect(bx, pad.t + plotH - bh, bWidth, bh);
           });
 
-          // Normal overlay curve
           if (m.sd > 0) {
             ctx.beginPath();
             ctx.strokeStyle = '#34d399';
@@ -1397,7 +1790,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.fillText(fmt(m.max, 1), w - pad.r - 32, h - 8);
         }
 
-        // Tukey 1.5xIQR Boxplot
         const boxSetup = setupHiDpiCanvas(document.getElementById('edaBoxplotCanvas'));
         if (boxSetup && m.n > 1) {
           const { ctx, w, h } = boxSetup;
@@ -1428,7 +1820,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             const wLow = inliers[0] ?? gm.min;
             const wHigh = inliers[inliers.length - 1] ?? gm.max;
 
-            // Whisker line
             ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
@@ -1440,14 +1831,12 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             ctx.lineTo(toX(wHigh), cy + boxH * 0.35);
             ctx.stroke();
 
-            // IQR Box
             const x1 = toX(gm.q1), x3 = toX(gm.q3);
             ctx.fillStyle = idx % 2 === 0 ? 'rgba(16, 185, 129, 0.28)' : 'rgba(56, 189, 248, 0.28)';
             ctx.strokeStyle = idx % 2 === 0 ? '#34d399' : '#38bdf8';
             ctx.fillRect(x1, cy - boxH / 2, Math.max(3, x3 - x1), boxH);
             ctx.strokeRect(x1, cy - boxH / 2, Math.max(3, x3 - x1), boxH);
 
-            // Median line
             ctx.strokeStyle = '#fbbf24';
             ctx.lineWidth = 2.2;
             ctx.beginPath();
@@ -1455,7 +1844,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             ctx.lineTo(toX(gm.median), cy + boxH / 2);
             ctx.stroke();
 
-            // Outliers
             gm.sorted.filter(v => v < lowFence || v > highFence).forEach(outV => {
               ctx.beginPath();
               ctx.arc(toX(outV), cy, 4, 0, Math.PI * 2);
@@ -1478,46 +1866,50 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         const yCol = document.getElementById('olsYSelect')?.value;
         const degree = parseInt(document.getElementById('polyDegreeSelect')?.value || '2', 10);
         const scatterSetup = setupHiDpiCanvas(document.getElementById('olsScatterCanvas'));
+        const eqBox = document.getElementById('olsEquationReadout');
+        updateDynamicPythonScript();
         if (!scatterSetup || !xCol || !yCol) return;
 
         const pairs = appData.rows
           .map(r => ({ x: Number(r[xCol]), y: Number(r[yCol]) }))
           .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-        if (pairs.length < degree + 2) return;
 
-        const X = pairs.map(p => Array.from({ length: degree + 1 }, (_, d) => Math.pow(p.x, d)));
-        const y = pairs.map(p => p.y);
-        const fit = solveOLS(X, y);
-        if (!fit) return;
+        if (pairs.length < degree + 2) {
+          if (eqBox) eqBox.innerHTML = `<span class="text-rose-400">Insufficient complete observations (n=${pairs.length}) for degree d=${degree} polynomial.</span>`;
+          return;
+        }
 
-        const { ctx, w, h } = scatterSetup;
-        const xs = pairs.map(p => p.x), ys = pairs.map(p => p.y);
+        const xs = pairs.map(p => p.x);
         const xMin = Math.min(...xs), xMax = Math.max(...xs);
-        const yMin = Math.min(...ys), yMax = Math.max(...ys);
-        const xSpan = Math.max(1e-6, xMax - xMin), ySpan = Math.max(1e-6, yMax - yMin);
-
-        // Scenario X₀ input default
+        const xSpan = Math.max(1e-6, xMax - xMin);
         const scenInput = document.getElementById('olsScenarioXInput');
         if (scenInput && (!scenInput.dataset.boundCol || scenInput.dataset.boundCol !== xCol)) {
           scenInput.value = fmt(xMin + xSpan * 0.65, 2);
           scenInput.dataset.boundCol = xCol;
         }
-        const x0 = parseFloat(scenInput?.value);
-        const predictY = xv => fit.beta.reduce((acc, b, d) => acc + b * Math.pow(xv, d), 0);
-        const y0Hat = Number.isFinite(x0) ? predictY(x0) : NaN;
+
+        const olsSummary = computeOlsSummary();
+        if (!olsSummary) {
+          if (eqBox) eqBox.innerHTML = `<span class="text-rose-400">Singular or Rank-Deficient Polynomial Design Matrix for "${escapeHtml(xCol)}".</span>`;
+          return;
+        }
+
+        const { ys, xMean, fit, tCrit, sResid, evalWithUncertainty, x0, scenEval, terms } = olsSummary;
+        const { ctx, w, h } = scatterSetup;
+        const yMin = Math.min(...ys), yMax = Math.max(...ys);
+        const ySpan = Math.max(1e-6, yMax - yMin);
 
         const allX = Number.isFinite(x0) ? [...xs, x0] : xs;
-        const allY = Number.isFinite(y0Hat) ? [...ys, y0Hat] : ys;
+        const allY = scenEval ? [...ys, scenEval.yHat] : ys;
         const plotXMin = Math.min(...allX) - xSpan * 0.08;
         const plotXMax = Math.max(...allX) + xSpan * 0.08;
-        const plotYMin = Math.min(...allY) - ySpan * 0.14;
-        const plotYMax = Math.max(...allY) + ySpan * 0.14;
+        const plotYMin = Math.min(...allY) - ySpan * 0.16;
+        const plotYMax = Math.max(...allY) + ySpan * 0.16;
 
         const pad = { l: 44, r: 18, t: 16, b: 26 };
         const toX = v => pad.l + ((v - plotXMin) / Math.max(1e-6, plotXMax - plotXMin)) * (w - pad.l - pad.r);
         const toY = v => h - pad.b - ((v - plotYMin) / Math.max(1e-6, plotYMax - plotYMin)) * (h - pad.t - pad.b);
 
-        // Grid
         ctx.strokeStyle = 'rgba(148,163,184,0.12)';
         ctx.beginPath();
         ctx.moveTo(pad.l, h - pad.b);
@@ -1526,34 +1918,42 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         ctx.lineTo(pad.l, h - pad.b);
         ctx.stroke();
 
-        // Polynomial curve + 95% confidence band
-        const seResid = Math.sqrt(fit.mse);
-        ctx.beginPath();
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.2;
-        for (let i = 0; i <= 100; i++) {
-          const xv = plotXMin + (i / 100) * (plotXMax - plotXMin);
-          const yv = predictY(xv);
-          if (i === 0) ctx.moveTo(toX(xv), toY(yv)); else ctx.lineTo(toX(xv), toY(yv));
-        }
-        ctx.stroke();
+        const gridPts = Array.from({ length: 91 }, (_, i) => {
+          const xv = plotXMin + (i / 90) * (plotXMax - plotXMin);
+          return { xv, ...evalWithUncertainty(xv) };
+        });
 
-        // Upper/lower 1.96*RMSE band
-        [-1.96, 1.96].forEach(mult => {
+        [-1, 1].forEach(sign => {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.2;
+          gridPts.forEach((pt, idx) => {
+            const py = toY(pt.yHat + sign * pt.meanMargin);
+            if (idx === 0) ctx.moveTo(toX(pt.xv), py); else ctx.lineTo(toX(pt.xv), py);
+          });
+          ctx.stroke();
+
           ctx.beginPath();
           ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
-          ctx.setLineDash([4, 4]);
+          ctx.setLineDash([2, 4]);
           ctx.lineWidth = 1;
-          for (let i = 0; i <= 80; i++) {
-            const xv = plotXMin + (i / 80) * (plotXMax - plotXMin);
-            const yv = predictY(xv) + mult * seResid;
-            if (i === 0) ctx.moveTo(toX(xv), toY(yv)); else ctx.lineTo(toX(xv), toY(yv));
-          }
+          gridPts.forEach((pt, idx) => {
+            const py = toY(pt.yHat + sign * pt.predMargin);
+            if (idx === 0) ctx.moveTo(toX(pt.xv), py); else ctx.lineTo(toX(pt.xv), py);
+          });
           ctx.stroke();
           ctx.setLineDash([]);
         });
 
-        // Scatter points
+        ctx.beginPath();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.2;
+        gridPts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(toX(pt.xv), toY(pt.yHat)); else ctx.lineTo(toX(pt.xv), toY(pt.yHat));
+        });
+        ctx.stroke();
+
         pairs.forEach(p => {
           ctx.beginPath();
           ctx.arc(toX(p.x), toY(p.y), 4.2, 0, Math.PI * 2);
@@ -1561,10 +1961,9 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.fill();
         });
 
-        // Scenario X₀ star marker
-        if (Number.isFinite(x0) && Number.isFinite(y0Hat)) {
+        if (scenEval) {
           ctx.beginPath();
-          ctx.arc(toX(x0), toY(y0Hat), 6.5, 0, Math.PI * 2);
+          ctx.arc(toX(x0), toY(scenEval.yHat), 6.5, 0, Math.PI * 2);
           ctx.fillStyle = '#34d399';
           ctx.fill();
           ctx.strokeStyle = '#ffffff';
@@ -1572,42 +1971,27 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.stroke();
         }
 
-        document.getElementById('olsScenarioReadout').textContent = Number.isFinite(y0Hat)
-          ? `Predicted Ŷ₀ = ${fmt(y0Hat, 3)} ± ${fmt(1.96 * seResid, 2)}`
+        document.getElementById('olsScenarioReadout').textContent = scenEval
+          ? `Ŷ₀ = ${fmt(scenEval.yHat, 3)} | Mean CI ±${fmt(scenEval.meanMargin, 2)} | Pred PI ±${fmt(scenEval.predMargin, 2)}`
           : 'Enter valid X₀';
 
-        const terms = fit.beta.map((b, d) => d === 0 ? fmt(b, 3) : `${b >= 0 ? '+' : ''}${fmt(b, 4)}·X${d > 1 ? '^' + d : ''}`).join(' ');
-        document.getElementById('olsEquationReadout').innerHTML = `
-          <div><span class="text-amber-300 font-bold">Ŷ (${yCol})</span> = ${terms}</div>
-          <div class="text-slate-400">R² = <span class="text-emerald-300 font-bold">${fmt(fit.r2, 4)}</span> • Adj R² = <span class="text-sky-300">${fmt(fit.adjR2, 4)}</span> • RMSE = ${fmt(seResid, 3)} • Order d=${degree}</div>
-        `;
+        if (eqBox) {
+          eqBox.innerHTML = `
+            <div><span class="text-amber-300 font-bold">Ŷ (${escapeHtml(yCol)})</span> = ${terms}</div>
+            <div class="text-slate-400">QR-OLS R² = <span class="text-emerald-300 font-bold">${fmt(fit.r2, 4)}</span> • Adj R² = <span class="text-sky-300">${fmt(fit.adjR2, 4)}</span> • RMSE = ${fmt(sResid, 3)} • t₀.₉₇₅(${fit.dfResid})=${fmt(tCrit, 2)}</div>
+          `;
+        }
       }
 
       function renderCorrelationMatrix() {
-        const cols = appData.numericCols.slice(0, 6);
         const setup = setupHiDpiCanvas(document.getElementById('corrHeatmapCanvas'));
         const vifBox = document.getElementById('vifSummaryBox');
-        if (!setup || cols.length < 2) return;
+        const corrData = computeCorrelationAndVif();
+        if (!setup || !corrData) return;
 
+        const { cols, R, vifs } = corrData;
         const { ctx, w, h } = setup;
         const n = cols.length;
-        const R = Array.from({ length: n }, () => Array(n).fill(1));
-        for (let i = 0; i < n; i++) {
-          for (let j = i + 1; j < n; j++) {
-            const xi = appData.rows.map(r => Number(r[cols[i]]));
-            const xj = appData.rows.map(r => Number(r[cols[j]]));
-            const mi = computeColumnMoments(xi), mj = computeColumnMoments(xj);
-            let cov = 0, cnt = 0;
-            for (let k = 0; k < xi.length; k++) {
-              if (Number.isFinite(xi[k]) && Number.isFinite(xj[k])) {
-                cov += (xi[k] - mi.mean) * (xj[k] - mj.mean);
-                cnt++;
-              }
-            }
-            const r = cnt > 1 && mi.sd > 0 && mj.sd > 0 ? cov / ((cnt - 1) * mi.sd * mj.sd) : 0;
-            R[i][j] = R[j][i] = Math.max(-1, Math.min(1, r));
-          }
-        }
 
         const padL = 74, padT = 22;
         const cellW = (w - padL - 10) / n;
@@ -1628,14 +2012,12 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           }
         }
 
-        const invR = invertMatrix(R);
         if (vifBox) {
-          if (invR) {
+          if (vifs) {
             vifBox.innerHTML = `<div class="text-sky-300 font-bold mb-1">VARIANCE INFLATION FACTORS (VIF):</div>` +
-              cols.map((c, idx) => {
-                const vif = invR[idx][idx];
+              vifs.map(({ col, vif }) => {
                 const tag = vif > 10 ? 'text-rose-400' : vif > 5 ? 'text-amber-300' : 'text-emerald-300';
-                return `<span class="inline-block mr-3">${c}: <strong class="${tag}">${fmt(vif, 2)}</strong></span>`;
+                return `<span class="inline-block mr-3">${escapeHtml(col)}: <strong class="${tag}">${fmt(vif, 2)}</strong></span>`;
               }).join('');
           } else {
             vifBox.textContent = 'Collinear columns detected (singular R matrix).';
@@ -1644,38 +2026,25 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
       }
 
       // ----------------------------------------------------------------------
-      // 7. PAGE 03: GROUP INFERENCE, A/B CRO, BAYESIAN & VISUAL POWER CURVE
+      // 7. PAGE 03: GROUP INFERENCE, NEWCOMBE WILSON A/B, BAYES & POWER CURVE
       // ----------------------------------------------------------------------
       function executeGroupTest() {
         const out = document.getElementById('groupInferenceOutput');
+        updateDynamicPythonScript();
         if (!out) return;
-        const metric = document.getElementById('inferMetricSelect')?.value || appData.targetKpi;
         const gCol = appData.groupCol;
         if (!gCol) {
           out.innerHTML = `<div class="stat-subpanel rounded-xl p-3 text-slate-400">Select a categorical Segment / Group column in Page 01 to run Welch's t-test or ANOVA.</div>`;
           return;
         }
-        const grouped = {};
-        appData.rows.forEach(r => {
-          const k = String(r[gCol] ?? 'Unknown');
-          const v = Number(r[metric]);
-          if (Number.isFinite(v)) (grouped[k] = grouped[k] || []).push(v);
-        });
-        const keys = Object.keys(grouped).filter(k => grouped[k].length >= 2);
-        if (keys.length < 2) {
+        const res = computeGroupInferenceSummary();
+        if (!res) {
           out.innerHTML = `<div class="stat-subpanel rounded-xl p-3 text-slate-400">Need at least 2 groups with n ≥ 2 observations.</div>`;
           return;
         }
 
-        if (keys.length === 2) {
-          const m1 = computeColumnMoments(grouped[keys[0]]);
-          const m2 = computeColumnMoments(grouped[keys[1]]);
-          const se = Math.sqrt((m1.sd ** 2) / m1.n + (m2.sd ** 2) / m2.n);
-          const tStat = se > 0 ? (m1.mean - m2.mean) / se : 0;
-          const num = ((m1.sd ** 2) / m1.n + (m2.sd ** 2) / m2.n) ** 2;
-          const den = (((m1.sd ** 2) / m1.n) ** 2) / (m1.n - 1) + (((m2.sd ** 2) / m2.n) ** 2) / (m2.n - 1);
-          const df = den > 0 ? num / den : m1.n + m2.n - 2;
-          const pVal = 2 * (1 - studentTCdf(Math.abs(tStat), df));
+        if (res.type === 'ttest') {
+          const { metric, keys, m1, m2, diff, tStat, df, pVal } = res;
           const sigBadge = pVal < 0.05
             ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">SIGNIFICANT (p &lt; 0.05)</span>'
             : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">NOT SIGNIFICANT</span>';
@@ -1683,39 +2052,35 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           out.innerHTML = `
             <div class="stat-subpanel rounded-xl p-3 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-white font-bold">Welch Two-Sample t-Test (${metric})</span>
+                <span class="text-white font-bold">Welch Two-Sample t-Test (${escapeHtml(metric)})</span>
                 ${sigBadge}
               </div>
-              <div class="text-slate-300">${keys[0]}: μ=${fmt(m1.mean, 2)} (n=${m1.n}) vs. ${keys[1]}: μ=${fmt(m2.mean, 2)} (n=${m2.n})</div>
-              <div class="text-amber-300">Δ Mean = ${fmt(m1.mean - m2.mean, 3)} • t = ${fmt(tStat, 3)} (df=${fmt(df, 1)}) • p-value = <strong>${pVal < 0.0001 ? pVal.toExponential(2) : fmt(pVal, 4)}</strong></div>
+              <div class="text-slate-300">${escapeHtml(keys[0])}: μ=${fmt(m1.mean, 2)} (n=${m1.n}) vs. ${escapeHtml(keys[1])}: μ=${fmt(m2.mean, 2)} (n=${m2.n})</div>
+              <div class="text-amber-300">Δ Mean = ${fmt(diff, 3)} • t = ${fmt(tStat, 3)} (df=${fmt(df, 1)}) • p-value = <strong>${pVal < 0.0001 ? pVal.toExponential(2) : fmt(pVal, 4)}</strong></div>
             </div>
           `;
         } else {
-          const allVals = keys.flatMap(k => grouped[k]);
-          const grandMean = allVals.reduce((a, b) => a + b, 0) / allVals.length;
-          let ssBetween = 0, ssWithin = 0;
-          keys.forEach(k => {
-            const arr = grouped[k];
-            const gm = arr.reduce((a, b) => a + b, 0) / arr.length;
-            ssBetween += arr.length * (gm - grandMean) ** 2;
-            arr.forEach(v => { ssWithin += (v - gm) ** 2; });
-          });
-          const df1 = keys.length - 1;
-          const df2 = allVals.length - keys.length;
-          const fStat = df2 > 0 && ssWithin > 0 ? (ssBetween / df1) / (ssWithin / df2) : 0;
-          const pVal = 1 - fCdf(fStat, df1, df2);
-          const etaSq = (ssBetween + ssWithin) > 0 ? ssBetween / (ssBetween + ssWithin) : 0;
+          const { groupStats, df1, df2, fStat, pVal, etaSq } = res;
           out.innerHTML = `
             <div class="stat-subpanel rounded-xl p-3 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-white font-bold">One-Way ANOVA (${keys.length} Groups)</span>
+                <span class="text-white font-bold">One-Way ANOVA (${groupStats.length} Groups)</span>
                 <span class="px-2 py-0.5 rounded ${pVal < 0.05 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">${pVal < 0.05 ? 'SIGNIFICANT' : 'NS'}</span>
               </div>
-              <div class="text-slate-300">Groups: ${keys.map(k => `${k} (μ=${fmt(computeColumnMoments(grouped[k]).mean, 1)})`).join(' • ')}</div>
-              <div class="text-amber-300">F(${df1}, ${df2}) = ${fmt(fStat, 3)} • p-value = <strong>${pVal < 0.0001 ? pVal.toExponential(2) : fmt(pVal, 4)}</strong> • η² = ${fmt(etaSq, 3)}</div>
+              <div class="text-slate-300">Groups: ${groupStats.map(g => `${escapeHtml(g.name)} (μ=${fmt(g.mean, 1)})`).join(' • ')}</div>
+              <div class="text-amber-300">F(${df1}, ${df2}) = ${fmt(fStat, 3)} • p-value = <strong>${pVal < 0.0001 ? pVal.toExponential(2) : fmt(pVal, 4)}</strong> • Eta-Squared η² = ${fmt(etaSq, 3)}</div>
             </div>
           `;
         }
+      }
+
+      function wilsonInterval(x, n, z = 1.95996398454) {
+        const p = x / n;
+        const z2 = z * z;
+        const denom = 1 + z2 / n;
+        const center = (p + z2 / (2 * n)) / denom;
+        const half = (z * Math.sqrt((p * (1 - p) + z2 / (4 * n)) / n)) / denom;
+        return { low: Math.max(0, center - half), high: Math.min(1, center + half) };
       }
 
       function renderAbConversionTest() {
@@ -1728,9 +2093,14 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         const sePool = Math.sqrt(Math.max(1e-12, pPool * (1 - pPool) * (1 / n1 + 1 / n2)));
         const z = (p2 - p1) / sePool;
         const pVal = 2 * (1 - normalCdf(Math.abs(z)));
-        const seUnpooled = Math.sqrt((p1 * (1 - p1)) / n1 + (p2 * (1 - p2)) / n2);
+
+        const w1 = wilsonInterval(x1, n1);
+        const w2 = wilsonInterval(x2, n2);
         const diff = p2 - p1;
+        const ciLow = diff - Math.sqrt((p2 - w2.low) ** 2 + (w1.high - p1) ** 2);
+        const ciHigh = diff + Math.sqrt((w2.high - p2) ** 2 + (p1 - w1.low) ** 2);
         const relLift = p1 > 0 ? (diff / p1) * 100 : 0;
+
         const box = document.getElementById('abTestReadout');
         if (box) {
           box.innerHTML = `
@@ -1738,13 +2108,12 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
               <span>Ctrl CR: <strong class="text-white">${fmt(p1 * 100, 2)}%</strong> vs Var CR: <strong class="text-emerald-300">${fmt(p2 * 100, 2)}%</strong></span>
               <span class="${pVal < 0.05 ? 'text-emerald-300 font-bold' : 'text-amber-300'}">p = ${fmt(pVal, 4)} (Z=${fmt(z, 2)})</span>
             </div>
-            <div class="text-slate-300">Abs Lift: <strong>${diff >= 0 ? '+' : ''}${fmt(diff * 100, 2)} pp</strong> (95% CI: [${fmt((diff - 1.96 * seUnpooled) * 100, 2)}%, ${fmt((diff + 1.96 * seUnpooled) * 100, 2)}%]) • Rel Lift: <strong class="text-sky-300">${relLift >= 0 ? '+' : ''}${fmt(relLift, 1)}%</strong></div>
+            <div class="text-slate-300">Abs Lift: <strong>${diff >= 0 ? '+' : ''}${fmt(diff * 100, 2)} pp</strong> (Newcombe 95% CI: [${fmt(ciLow * 100, 2)}%, ${fmt(ciHigh * 100, 2)}%]) • Rel Lift: <strong class="text-sky-300">${relLift >= 0 ? '+' : ''}${fmt(relLift, 1)}%</strong></div>
           `;
         }
       }
 
       function renderBayesianAndPowerPlanners() {
-        // Bayesian Belief Updater
         const prior = Math.min(0.99, Math.max(0.01, (parseFloat(document.getElementById('bayesPriorInput')?.value) || 25) / 100));
         const power = Math.min(0.99, Math.max(0.05, (parseFloat(document.getElementById('bayesPowerInput')?.value) || 80) / 100));
         const alpha = Math.min(0.50, Math.max(0.001, (parseFloat(document.getElementById('bayesAlphaInput')?.value) || 5) / 100));
@@ -1763,7 +2132,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           `;
         }
 
-        // Sample Size & Visual Power Curve
         const d = Math.max(0.05, parseFloat(document.getElementById('pwrEffectInput')?.value) || 0.35);
         const targetPwr = Math.min(0.99, Math.max(0.50, (parseFloat(document.getElementById('pwrTargetInput')?.value) || 80) / 100));
         const zAlpha = normalInv(1 - 0.05 / 2);
@@ -1771,7 +2139,7 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         const nPerGroup = Math.ceil(2 * ((zAlpha + zBeta) / d) ** 2);
         const pwrBox = document.getElementById('powerPlannerReadout');
         if (pwrBox) {
-          pwrBox.innerHTML = `Required Sample Size: <strong class="text-emerald-300">n = ${nPerGroup} / arm</strong> (${nPerGroup * 2} total) for Cohen's d = ${fmt(d, 2)} at α = 0.05 (two-sided)`;
+          pwrBox.innerHTML = `Approx. Sample Size: <strong class="text-emerald-300">n ≈ ${nPerGroup} / arm</strong> (${nPerGroup * 2} total) for Cohen's d = ${fmt(d, 2)} at α = 0.05 (Normal Approx.)`;
         }
 
         const setup = setupHiDpiCanvas(document.getElementById('powerCurveCanvas'));
@@ -1783,7 +2151,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           const toX = nVal => pad.l + (nVal / maxN) * plotW;
           const toY = pVal => pad.t + (1 - pVal) * plotH;
 
-          // 80% and Target Power reference lines
           [0.80, targetPwr].forEach((refP, i) => {
             ctx.strokeStyle = i === 0 ? 'rgba(148,163,184,0.28)' : 'rgba(52,211,153,0.45)';
             ctx.setLineDash([4, 4]);
@@ -1794,7 +2161,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             ctx.setLineDash([]);
           });
 
-          // Power curve
           ctx.beginPath();
           ctx.strokeStyle = '#34d399';
           ctx.lineWidth = 2.2;
@@ -1807,7 +2173,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           }
           ctx.stroke();
 
-          // Highlight marker at required nPerGroup
           const reqX = toX(nPerGroup), reqY = toY(targetPwr);
           ctx.beginPath();
           ctx.arc(reqX, reqY, 5.2, 0, Math.PI * 2);
@@ -1815,7 +2180,7 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.fill();
           ctx.fillStyle = '#cbd5e1';
           ctx.font = '9.5px "JetBrains Mono", monospace';
-          ctx.fillText(`n=${nPerGroup} (${Math.round(targetPwr * 100)}%)`, Math.min(w - 88, reqX + 7), Math.max(14, reqY - 6));
+          ctx.fillText(`n≈${nPerGroup} (${Math.round(targetPwr * 100)}%)`, Math.min(w - 92, reqX + 7), Math.max(14, reqY - 6));
           ctx.fillText('0%', 8, pad.t + plotH);
           ctx.fillText('100%', 4, pad.t + 8);
           ctx.fillText(`n=${maxN}`, w - 46, h - 6);
@@ -1841,23 +2206,70 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         testType: 'z'
       };
 
+      function getDistributionDomainAndMean() {
+        const f = distState.family, p = distState.params;
+        if (f === 'normal') return { min: p.mu - 4 * p.sigma, max: p.mu + 4 * p.sigma, step: 0.05, mean: p.mu };
+        if (f === 't') return { min: -4.5, max: 4.5, step: 0.05, mean: 0 };
+        if (f === 'chi2') return { min: 0, max: Math.max(12, p.df * 2.4 + 4), step: 0.1, mean: p.df };
+        if (f === 'f') return { min: 0, max: 6, step: 0.05, mean: p.df2 > 2 ? p.df2 / (p.df2 - 2) : 1.5 };
+        if (f === 'exp') return { min: 0, max: Math.max(3, 5 / p.rate), step: 0.05, mean: 1 / p.rate };
+        if (f === 'poisson') return { min: 0, max: Math.max(12, Math.ceil(p.lambda * 2.4)), step: 1, mean: p.lambda };
+        if (f === 'binomial') return { min: 0, max: p.nTrials, step: 1, mean: p.nTrials * p.pSucc };
+        return { min: -4, max: 4, step: 0.05, mean: 0 };
+      }
+
+      function syncCutoffSliderBounds(resetVal = false) {
+        const slider = document.getElementById('cutoffSlider');
+        if (!slider) return;
+        const dom = getDistributionDomainAndMean();
+        slider.min = String(Number(dom.min.toFixed(2)));
+        slider.max = String(Number(dom.max.toFixed(2)));
+        slider.step = String(dom.step);
+        if (resetVal || distState.cutoff < dom.min || distState.cutoff > dom.max) {
+          const defaultCutoff = distState.family === 'normal'
+            ? dom.mean + 1.65 * distState.params.sigma
+            : dom.min + (dom.max - dom.min) * 0.65;
+          distState.cutoff = Number(defaultCutoff.toFixed(dom.step === 1 ? 0 : 2));
+        }
+        slider.value = String(distState.cutoff);
+
+        const xbarEl = document.getElementById('xbarSlider');
+        if (xbarEl) {
+          const xbMin = Math.min(dom.min, distState.mu0 - 2, distState.mu1 - 2);
+          const xbMax = Math.max(dom.max, distState.mu0 + 2, distState.mu1 + 2);
+          xbarEl.min = String(Number(xbMin.toFixed(2)));
+          xbarEl.max = String(Number(xbMax.toFixed(2)));
+          distState.xbar = Math.max(xbMin, Math.min(xbMax, distState.xbar));
+          xbarEl.value = String(distState.xbar);
+        }
+      }
+
       function randNormalStd() {
-        let u = 0, v = 0;
-        while (u === 0) u = Math.random();
-        while (v === 0) v = Math.random();
-        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        let u1 = 0, u2 = 0;
+        while (u1 === 0) u1 = Math.random();
+        while (u2 === 0) u2 = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
       }
 
       function randGamma(shape) {
-        if (shape < 1) return randGamma(shape + 1) * Math.pow(Math.random(), 1 / shape);
+        if (shape <= 0) return 0;
+        if (shape < 1) {
+          let u = 0;
+          while (u === 0) u = Math.random();
+          return randGamma(shape + 1) * Math.pow(u, 1 / shape);
+        }
         const d = shape - 1 / 3;
         const c = 1 / Math.sqrt(9 * d);
         while (true) {
           let x, v;
-          do { x = randNormalStd(); v = 1 + c * x; } while (v <= 0);
+          do {
+            x = randNormalStd();
+            v = 1 + c * x;
+          } while (v <= 0);
           v = v * v * v;
-          const u = Math.random();
-          if (u < 1 - 0.0331 * x * x * x * x) return d * v;
+          let u = 0;
+          while (u === 0) u = Math.random();
+          if (u < 1 - 0.0331 * Math.pow(x, 4)) return d * v;
           if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
         }
       }
@@ -1923,32 +2335,41 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" class="stat-slider" />
           </div>
         `;
+        const onParamChange = () => {
+          syncCutoffSliderBounds(false);
+          generateMonteCarloSamples();
+          distState.cltMeans = [];
+          addCltMeansBatch(300);
+          renderDistModule();
+        };
+
         if (f === 'normal') {
           box.innerHTML = sliderHtml('pMu', 'Mean (μ)', -3, 3, 0.1, p.mu) + sliderHtml('pSigma', 'Std Dev (σ)', 0.3, 3, 0.1, p.sigma);
-          document.getElementById('pMu').oninput = e => { p.mu = parseFloat(e.target.value); document.getElementById('pMuLbl').textContent = p.mu; renderDistModule(); };
-          document.getElementById('pSigma').oninput = e => { p.sigma = parseFloat(e.target.value); document.getElementById('pSigmaLbl').textContent = p.sigma; renderDistModule(); };
+          document.getElementById('pMu').oninput = e => { p.mu = parseFloat(e.target.value); document.getElementById('pMuLbl').textContent = p.mu; onParamChange(); };
+          document.getElementById('pSigma').oninput = e => { p.sigma = parseFloat(e.target.value); document.getElementById('pSigmaLbl').textContent = p.sigma; onParamChange(); };
         } else if (f === 't' || f === 'chi2') {
           box.innerHTML = sliderHtml('pDf', 'Degrees of Freedom (df)', 1, 40, 1, p.df);
-          document.getElementById('pDf').oninput = e => { p.df = parseInt(e.target.value, 10); document.getElementById('pDfLbl').textContent = p.df; renderDistModule(); };
+          document.getElementById('pDf').oninput = e => { p.df = parseInt(e.target.value, 10); document.getElementById('pDfLbl').textContent = p.df; onParamChange(); };
         } else if (f === 'f') {
           box.innerHTML = sliderHtml('pDf1', 'Numerator df₁', 1, 30, 1, p.df1) + sliderHtml('pDf2', 'Denominator df₂', 2, 50, 1, p.df2);
-          document.getElementById('pDf1').oninput = e => { p.df1 = parseInt(e.target.value, 10); document.getElementById('pDf1Lbl').textContent = p.df1; renderDistModule(); };
-          document.getElementById('pDf2').oninput = e => { p.df2 = parseInt(e.target.value, 10); document.getElementById('pDf2Lbl').textContent = p.df2; renderDistModule(); };
+          document.getElementById('pDf1').oninput = e => { p.df1 = parseInt(e.target.value, 10); document.getElementById('pDf1Lbl').textContent = p.df1; onParamChange(); };
+          document.getElementById('pDf2').oninput = e => { p.df2 = parseInt(e.target.value, 10); document.getElementById('pDf2Lbl').textContent = p.df2; onParamChange(); };
         } else if (f === 'exp') {
           box.innerHTML = sliderHtml('pRate', 'Rate Parameter (λ)', 0.2, 4, 0.1, p.rate);
-          document.getElementById('pRate').oninput = e => { p.rate = parseFloat(e.target.value); document.getElementById('pRateLbl').textContent = p.rate; renderDistModule(); };
+          document.getElementById('pRate').oninput = e => { p.rate = parseFloat(e.target.value); document.getElementById('pRateLbl').textContent = p.rate; onParamChange(); };
         } else if (f === 'poisson') {
           box.innerHTML = sliderHtml('pLam', 'Arrival Rate (λ)', 1, 15, 0.5, p.lambda);
-          document.getElementById('pLam').oninput = e => { p.lambda = parseFloat(e.target.value); document.getElementById('pLamLbl').textContent = p.lambda; renderDistModule(); };
+          document.getElementById('pLam').oninput = e => { p.lambda = parseFloat(e.target.value); document.getElementById('pLamLbl').textContent = p.lambda; onParamChange(); };
         } else if (f === 'binomial') {
           box.innerHTML = sliderHtml('pNTr', 'Trials (n)', 5, 50, 1, p.nTrials) + sliderHtml('pPSuc', 'Success Prob (p)', 0.05, 0.95, 0.05, p.pSucc);
-          document.getElementById('pNTr').oninput = e => { p.nTrials = parseInt(e.target.value, 10); document.getElementById('pNTrLbl').textContent = p.nTrials; renderDistModule(); };
-          document.getElementById('pPSuc').oninput = e => { p.pSucc = parseFloat(e.target.value); document.getElementById('pPSucLbl').textContent = p.pSucc; renderDistModule(); };
+          document.getElementById('pNTr').oninput = e => { p.nTrials = parseInt(e.target.value, 10); document.getElementById('pNTrLbl').textContent = p.nTrials; onParamChange(); };
+          document.getElementById('pPSuc').oninput = e => { p.pSucc = parseFloat(e.target.value); document.getElementById('pPSucLbl').textContent = p.pSucc; onParamChange(); };
         }
       }
 
       function renderDistModule() {
         const f = distState.family, p = distState.params, c = distState.cutoff;
+        const dom = getDistributionDomainAndMean();
         document.getElementById('cutoffValLabel').textContent = fmt(c, 2);
         document.getElementById('sampleNLabel').textContent = `n = ${distState.nSample}`;
         document.getElementById('alphaValLabel').textContent = fmt(distState.alpha, 3);
@@ -1991,7 +2412,9 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         };
 
         const cdfAtC = evalCdf(c);
-        const tailProb = distState.tail === 'lower' ? cdfAtC : distState.tail === 'upper' ? 1 - cdfAtC : 2 * Math.min(cdfAtC, 1 - cdfAtC);
+        const distFromMean = Math.abs(c - dom.mean);
+        const twoTailProb = Math.min(1, evalCdf(dom.mean - distFromMean) + (1 - evalCdf(dom.mean + distFromMean)));
+        const tailProb = distState.tail === 'lower' ? cdfAtC : distState.tail === 'upper' ? 1 - cdfAtC : twoTailProb;
         const mcMoments = computeColumnMoments(distState.samples);
 
         const kpiGrid = document.getElementById('distKpiGrid');
@@ -2009,12 +2432,11 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           `).join('');
         }
 
-        // Main Distribution Canvas
+        const formulaSub = document.getElementById('distFormulaSubtitle');
         const mainSetup = setupHiDpiCanvas(document.getElementById('distMainCanvas'));
         if (mainSetup) {
           const { ctx, w, h } = mainSetup;
-          const xMin = f === 'normal' ? p.mu - 4 * p.sigma : f === 't' ? -4.5 : 0;
-          const xMax = f === 'normal' ? p.mu + 4 * p.sigma : f === 't' ? 4.5 : f === 'chi2' ? p.df * 2.5 + 4 : f === 'f' ? 6 : f === 'exp' ? 5 / p.rate : f === 'poisson' ? Math.max(12, p.lambda * 2.4) : p.nTrials;
+          const xMin = dom.min, xMax = dom.max;
           const pad = { l: 36, r: 16, t: 16, b: 24 };
           const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
 
@@ -2028,16 +2450,81 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             if (yv > maxY) maxY = yv;
           }
 
+          let mcBars = [];
+          if (distState.samples.length > 0) {
+            if (isDiscrete) {
+              const freq = {};
+              distState.samples.forEach(s => { const k = Math.round(s); freq[k] = (freq[k] || 0) + 1; });
+              for (let k = Math.round(xMin); k <= Math.round(xMax); k++) {
+                const relFreq = (freq[k] || 0) / distState.samples.length;
+                if (relFreq > maxY) maxY = relFreq;
+                mcBars.push({ x0: k - 0.3, x1: k + 0.3, y: relFreq });
+              }
+            } else {
+              const nBins = Math.max(8, Math.min(20, Math.ceil(Math.sqrt(distState.samples.length) * 1.4)));
+              const binW = (xMax - xMin) / nBins;
+              const counts = Array(nBins).fill(0);
+              distState.samples.forEach(s => {
+                if (s >= xMin && s <= xMax) {
+                  const idx = Math.min(nBins - 1, Math.floor((s - xMin) / binW));
+                  counts[idx]++;
+                }
+              });
+              counts.forEach((cnt, idx) => {
+                const dens = cnt / (distState.samples.length * binW);
+                if (dens > maxY) maxY = dens;
+                mcBars.push({ x0: xMin + idx * binW, x1: xMin + (idx + 1) * binW, y: dens });
+              });
+            }
+          }
+
+          let htOverlay = null;
+          if (distState.htActive && f === 'normal') {
+            const se = Math.max(0.05, p.sigma / Math.sqrt(distState.nSample));
+            const mu0 = distState.mu0, mu1 = distState.mu1;
+            const zCrit = normalInv(1 - distState.alpha / 2);
+            const critHigh = mu0 + zCrit * se;
+            const critLow = mu0 - zCrit * se;
+            const pwr = (1 - normalCdf(critHigh, mu1, se)) + normalCdf(critLow, mu1, se);
+            const zObs = (distState.xbar - mu0) / se;
+            const pObs = 2 * (1 - normalCdf(Math.abs(zObs)));
+            const peakH0 = normalPdf(mu0, mu0, se);
+            if (peakH0 > maxY) maxY = peakH0;
+            htOverlay = { se, mu0, mu1, critLow, critHigh, pwr, pObs };
+            if (formulaSub) {
+              formulaSub.textContent = `H₀: μ₀=${fmt(mu0, 2)} vs H₁: μ₁=${fmt(mu1, 2)} (SE=${fmt(se, 3)}) • Power (1-β) = ${fmt(pwr * 100, 1)}% • Obs x̄=${fmt(distState.xbar, 2)} (p=${fmt(pObs, 4)})`;
+            }
+          } else if (formulaSub) {
+            formulaSub.textContent = distState.htActive && f !== 'normal'
+              ? `MC Empirical Histogram (n=${distState.nSample}) overlaid on Theoretical ${f.toUpperCase()} PDF/PMF (H₀/H₁ power curve available in Normal mode)`
+              : `MC Empirical Histogram (n=${distState.nSample}) overlaid on Theoretical ${f.toUpperCase()} PDF/PMF`;
+          }
+
           const toX = v => pad.l + ((v - xMin) / Math.max(1e-6, xMax - xMin)) * plotW;
           const toY = v => pad.t + plotH - (v / (maxY * 1.12)) * plotH;
 
-          // Tail shaded region
+          mcBars.forEach(bar => {
+            const bx0 = toX(bar.x0), bx1 = toX(bar.x1);
+            const bh = toY(0) - toY(bar.y);
+            if (bh > 0.5) {
+              ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+              ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+              ctx.lineWidth = 1;
+              ctx.fillRect(bx0 + 0.5, toY(bar.y), Math.max(2, bx1 - bx0 - 1), bh);
+              ctx.strokeRect(bx0 + 0.5, toY(bar.y), Math.max(2, bx1 - bx0 - 1), bh);
+            }
+          });
+
           if (!isDiscrete) {
             ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
             ctx.beginPath();
             let started = false;
             pts.forEach(pt => {
-              const inTail = distState.tail === 'upper' ? pt.x >= c : distState.tail === 'lower' ? pt.x <= c : Math.abs(pt.x) >= Math.abs(c);
+              const inTail = distState.tail === 'upper'
+                ? pt.x >= c
+                : distState.tail === 'lower'
+                  ? pt.x <= c
+                  : Math.abs(pt.x - dom.mean) >= distFromMean;
               if (inTail) {
                 if (!started) { ctx.moveTo(toX(pt.x), toY(0)); started = true; }
                 ctx.lineTo(toX(pt.x), toY(pt.y));
@@ -2050,12 +2537,15 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             ctx.fill();
           }
 
-          // PDF/PMF Curve or Bars
           if (isDiscrete) {
             pts.forEach(pt => {
-              const inTail = distState.tail === 'upper' ? pt.x >= c : distState.tail === 'lower' ? pt.x <= c : Math.abs(pt.x - p.lambda) >= Math.abs(c - p.lambda);
+              const inTail = distState.tail === 'upper'
+                ? pt.x >= c
+                : distState.tail === 'lower'
+                  ? pt.x <= c
+                  : Math.abs(pt.x - dom.mean) >= distFromMean;
               ctx.fillStyle = inTail ? 'rgba(244, 63, 94, 0.65)' : 'rgba(56, 189, 248, 0.55)';
-              const bw = Math.max(5, (plotW / (steps + 1)) * 0.65);
+              const bw = Math.max(5, (plotW / (steps + 1)) * 0.45);
               ctx.fillRect(toX(pt.x) - bw / 2, toY(pt.y), bw, toY(0) - toY(pt.y));
             });
           } else {
@@ -2069,7 +2559,33 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
             ctx.stroke();
           }
 
-          // Cutoff vertical marker
+          if (htOverlay) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 2;
+            for (let i = 0; i <= 120; i++) {
+              const xv = xMin + (i / 120) * (xMax - xMin);
+              const yv = normalPdf(xv, htOverlay.mu1, htOverlay.se);
+              if (i === 0) ctx.moveTo(toX(xv), toY(yv));
+              else ctx.lineTo(toX(xv), toY(yv));
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (distState.xbar >= xMin && distState.xbar <= xMax) {
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(toX(distState.xbar), pad.t);
+              ctx.lineTo(toX(distState.xbar), toY(0));
+              ctx.stroke();
+              ctx.fillStyle = '#38bdf8';
+              ctx.font = '9.5px "JetBrains Mono", monospace';
+              ctx.fillText(`x̄=${fmt(distState.xbar, 2)}`, Math.min(w - 60, toX(distState.xbar) + 4), pad.t + 10);
+            }
+          }
+
           if (c >= xMin && c <= xMax) {
             ctx.strokeStyle = '#fb7185';
             ctx.setLineDash([4, 4]);
@@ -2081,7 +2597,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           }
         }
 
-        // CLT Convergence Canvas
         const cltSetup = setupHiDpiCanvas(document.getElementById('cltCanvas'));
         if (cltSetup && distState.cltMeans.length > 5) {
           const { ctx, w, h } = cltSetup;
@@ -2171,53 +2686,69 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
       }
 
       // ----------------------------------------------------------------------
-      // 9. PAGE 04 RENDERER: TIME SERIES FORECASTING & DURBIN-LEVINSON PACF
+      // 9. PAGE 04 RENDERER: TIME SERIES (TRUE ONE-STEP HOLT & AR(2) ROOTS)
       // ----------------------------------------------------------------------
       function renderTsModule() {
         const col = document.getElementById('tsColSelect')?.value || appData.targetKpi;
         const model = document.getElementById('tsModelSelect')?.value || 'holt';
         const horizon = Math.min(24, Math.max(2, parseInt(document.getElementById('tsHorizonInput')?.value || '8', 10)));
         const y = appData.rows.map(r => Number(r[col])).filter(v => Number.isFinite(v));
+        const diagEl = document.getElementById('tsDiagnosticsNote');
+        updateDynamicPythonScript();
         if (y.length < 4) return;
 
         const n = y.length;
-        let fitted = [], forecast = [];
+        let fitted = [], forecast = [], diagHtml = '';
         if (model === 'holt') {
           const alpha = 0.65, beta = 0.25;
           let level = y[0], trend = y[1] - y[0];
           fitted.push(level);
           for (let t = 1; t < n; t++) {
+            const oneStepPred = level + trend;
+            fitted.push(oneStepPred);
             const prevL = level;
-            level = alpha * y[t] + (1 - alpha) * (level + trend);
+            level = alpha * y[t] + (1 - alpha) * oneStepPred;
             trend = beta * (level - prevL) + (1 - beta) * trend;
-            fitted.push(prevL + trend);
           }
           for (let h = 1; h <= horizon; h++) forecast.push(level + h * trend);
+          diagHtml = `Holt Linear Smoothing (α=${alpha}, β=${beta}) • Terminal Level = ${fmt(level, 2)}, Slope = ${fmt(trend, 3)} / step`;
         } else if (model === 'ar2') {
           const X = [], Y = [];
           for (let t = 2; t < n; t++) { X.push([1, y[t - 1], y[t - 2]]); Y.push(y[t]); }
           const ols = solveOLS(X, Y);
-          const b = ols ? ols.beta : [0, 0.8, 0.1];
-          fitted = [y[0], y[1], ...X.map(r => b[0] + b[1] * r[1] + b[2] * r[2])];
+          const b = ols ? ols.beta : [0, 0.7, 0.1];
+          const p1 = b[1], p2 = b[2];
+          const disc = p1 * p1 + 4 * p2;
+          const maxModulus = disc >= 0
+            ? Math.max(Math.abs((p1 + Math.sqrt(disc)) / 2), Math.abs((p1 - Math.sqrt(disc)) / 2))
+            : Math.sqrt(Math.abs(-p2));
+          const isStationary = maxModulus < 1.0 - 1e-6;
+          fitted = [y[0], y[1], ...X.map(r => b[0] + p1 * r[1] + p2 * r[2])];
           const buf = [...y];
           for (let h = 0; h < horizon; h++) {
-            const next = b[0] + b[1] * buf[buf.length - 1] + b[2] * buf[buf.length - 2];
+            const next = b[0] + p1 * buf[buf.length - 1] + p2 * buf[buf.length - 2];
             buf.push(next);
             forecast.push(next);
           }
+          diagHtml = `AR(2): yₜ = ${fmt(b[0], 2)} + ${fmt(p1, 3)}yₜ₋₁ + ${fmt(p2, 3)}yₜ₋₂ • Max Inverse Root Modulus |λ| = ${fmt(maxModulus, 3)} ` +
+            (isStationary
+              ? `<span class="text-emerald-300 font-bold">[STATIONARY]</span>`
+              : `<span class="text-rose-400 font-bold">[NON-STATIONARY / EXPLOSIVE — CONSIDER DIFFERENCING]</span>`);
         } else {
           const drift = (y[n - 1] - y[0]) / (n - 1);
           fitted = y.map((v, i) => (i === 0 ? v : y[i - 1] + drift));
           for (let h = 1; h <= horizon; h++) forecast.push(y[n - 1] + h * drift);
+          diagHtml = `Random Walk with Drift • Average Step Drift δ = ${fmt(drift, 3)}`;
         }
+        if (diagEl) diagEl.innerHTML = diagHtml;
 
         const residuals = y.map((v, i) => v - fitted[i]);
         const rmse = Math.sqrt(residuals.reduce((a, b) => a + b * b, 0) / n);
         const mape = (y.reduce((a, v, i) => a + (v !== 0 ? Math.abs(residuals[i] / v) : 0), 0) / n) * 100;
 
         document.getElementById('tsMetricsGrid').innerHTML = [
-          { l: 'IN-SAMPLE RMSE', v: fmt(rmse, 3), c: 'text-sky-300' },
-          { l: 'IN-SAMPLE MAPE', v: `${fmt(mape, 2)}%`, c: 'text-emerald-300' },
+          { l: 'ONE-STEP RMSE', v: fmt(rmse, 3), c: 'text-sky-300' },
+          { l: 'ONE-STEP MAPE', v: `${fmt(mape, 2)}%`, c: 'text-emerald-300' },
           { l: `FORECAST (t+${horizon})`, v: fmt(forecast[forecast.length - 1], 2), c: 'text-amber-300' },
           { l: 'SERIES LENGTH', v: `N = ${n}`, c: 'text-white' }
         ].map(k => `
@@ -2227,7 +2758,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           </div>
         `).join('');
 
-        // Main Forecast Canvas
         const tsSetup = setupHiDpiCanvas(document.getElementById('tsForecastCanvas'));
         if (tsSetup) {
           const { ctx, w, h } = tsSetup;
@@ -2238,7 +2768,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           const toX = idx => pad.l + (idx / Math.max(1, totalPts - 1)) * (w - pad.l - pad.r);
           const toY = val => h - pad.b - ((val - minV) / Math.max(1e-6, maxV - minV)) * (h - pad.t - pad.b);
 
-          // 95% Prediction Fan
           ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
           ctx.beginPath();
           ctx.moveTo(toX(n - 1), toY(y[n - 1]));
@@ -2249,14 +2778,12 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.closePath();
           ctx.fill();
 
-          // Historical Actuals
           ctx.beginPath();
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 2.2;
           y.forEach((v, i) => { if (i === 0) ctx.moveTo(toX(i), toY(v)); else ctx.lineTo(toX(i), toY(v)); });
           ctx.stroke();
 
-          // Forecast Line
           ctx.beginPath();
           ctx.strokeStyle = '#fbbf24';
           ctx.setLineDash([5, 4]);
@@ -2267,7 +2794,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.setLineDash([]);
         }
 
-        // ACF & Durbin-Levinson PACF
         const maxLag = Math.min(10, Math.floor(n / 2));
         const meanY = y.reduce((a, b) => a + b, 0) / n;
         const c0 = y.reduce((a, v) => a + (v - meanY) ** 2, 0) / n;
@@ -2278,7 +2804,6 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           acf.push(c0 > 0 ? (ck / n) / c0 : 0);
         }
 
-        // Durbin-Levinson recursion for PACF
         const pacf = [1];
         const phi = Array.from({ length: maxLag + 1 }, () => Array(maxLag + 1).fill(0));
         for (let k = 1; k <= maxLag; k++) {
@@ -2330,18 +2855,17 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
       }
 
       // ----------------------------------------------------------------------
-      // 10. PAGE 05 RENDERER: SIMPLEX LP (2D POLYTOPE & N-VARIABLE TABLEAU)
+      // 10. PAGE 05 RENDERER: SIMPLEX LP (RAY-VERIFIED 2D & PIVOT GUARD ND)
       // ----------------------------------------------------------------------
       function solve2dLp() {
         const c1 = parseFloat(document.getElementById('lpC1')?.value) || 0;
         const c2 = parseFloat(document.getElementById('lpC2')?.value) || 0;
-        const cons = [
+        const mainCons = [
           { a1: parseFloat(document.getElementById('lpA11')?.value) || 0, a2: parseFloat(document.getElementById('lpA12')?.value) || 0, b: parseFloat(document.getElementById('lpB1')?.value) || 0 },
           { a1: parseFloat(document.getElementById('lpA21')?.value) || 0, a2: parseFloat(document.getElementById('lpA22')?.value) || 0, b: parseFloat(document.getElementById('lpB2')?.value) || 0 },
-          { a1: parseFloat(document.getElementById('lpA31')?.value) || 0, a2: parseFloat(document.getElementById('lpA32')?.value) || 0, b: parseFloat(document.getElementById('lpB3')?.value) || 0 },
-          { a1: -1, a2: 0, b: 0 },
-          { a1: 0, a2: -1, b: 0 }
+          { a1: parseFloat(document.getElementById('lpA31')?.value) || 0, a2: parseFloat(document.getElementById('lpA32')?.value) || 0, b: parseFloat(document.getElementById('lpB3')?.value) || 0 }
         ];
+        const cons = [...mainCons, { a1: -1, a2: 0, b: 0 }, { a1: 0, a2: -1, b: 0 }];
 
         const candidates = [{ x: 0, y: 0 }];
         for (let i = 0; i < cons.length; i++) {
@@ -2358,13 +2882,44 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         const feasible = candidates.filter(pt =>
           cons.every(cn => cn.a1 * pt.x + cn.a2 * pt.y <= cn.b + 1e-6)
         );
-        let best = { x: 0, y: 0, z: 0 };
+
+        const resBox = document.getElementById('lp2dResultBox');
+        const setup = setupHiDpiCanvas(document.getElementById('lpPolytopeCanvas'));
+
+        if (feasible.length === 0) {
+          if (resBox) resBox.innerHTML = `<div class="text-rose-400 font-bold">INFEASIBLE LP: No point satisfies all constraints simultaneously.</div>`;
+          return;
+        }
+
+        const testDirs = [
+          { dx: 1, dy: 0 },
+          { dx: 0, dy: 1 },
+          { dx: 1, dy: 1 },
+          ...cons.flatMap(cn => [
+            { dx: -cn.a2, dy: cn.a1 },
+            { dx: cn.a2, dy: -cn.a1 }
+          ])
+        ];
+        const isUnbounded = testDirs.some(dir => {
+          const norm = Math.hypot(dir.dx, dir.dy);
+          if (norm < 1e-9) return false;
+          const ux = dir.dx / norm, uy = dir.dy / norm;
+          const objRate = c1 * ux + c2 * uy;
+          if (objRate <= 1e-9) return false;
+          return cons.every(cn => cn.a1 * ux + cn.a2 * uy <= 1e-9);
+        });
+
+        if (isUnbounded) {
+          if (resBox) resBox.innerHTML = `<div class="text-amber-300 font-bold">UNBOUNDED OBJECTIVE: Feasible recession ray improves Z → +∞ without bound.</div>`;
+          return;
+        }
+
+        let best = { x: feasible[0].x, y: feasible[0].y, z: c1 * feasible[0].x + c2 * feasible[0].y };
         feasible.forEach(pt => {
           const z = c1 * pt.x + c2 * pt.y;
           if (z > best.z) best = { x: pt.x, y: pt.y, z };
         });
 
-        const resBox = document.getElementById('lp2dResultBox');
         if (resBox) {
           resBox.innerHTML = `
             <div class="text-emerald-300 font-bold">OPTIMAL VERTEX: x₁* = ${fmt(best.x, 2)}, x₂* = ${fmt(best.y, 2)}</div>
@@ -2373,20 +2928,14 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           `;
         }
 
-        const setup = setupHiDpiCanvas(document.getElementById('lpPolytopeCanvas'));
-        if (setup && feasible.length > 0) {
+        if (setup) {
           const { ctx, w, h } = setup;
-          const cx = feasible.reduce((a, p) => a + p.x, 0) / feasible.length;
-          const cy = feasible.reduce((a, p) => a + p.y, 0) / feasible.length;
-          feasible.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
-
           const maxX = Math.max(10, ...feasible.map(p => p.x)) * 1.25;
           const maxY = Math.max(10, ...feasible.map(p => p.y)) * 1.25;
           const pad = { l: 42, r: 20, t: 18, b: 28 };
           const toX = v => pad.l + (v / maxX) * (w - pad.l - pad.r);
           const toY = v => h - pad.b - (v / maxY) * (h - pad.t - pad.b);
 
-          // Axes
           ctx.strokeStyle = 'rgba(148,163,184,0.3)';
           ctx.beginPath();
           ctx.moveTo(pad.l, pad.t);
@@ -2394,20 +2943,31 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           ctx.lineTo(w - pad.r, h - pad.b);
           ctx.stroke();
 
-          // Feasible Polytope Fill
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
-          ctx.strokeStyle = '#34d399';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          feasible.forEach((pt, idx) => {
-            if (idx === 0) ctx.moveTo(toX(pt.x), toY(pt.y));
-            else ctx.lineTo(toX(pt.x), toY(pt.y));
-          });
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          if (feasible.length >= 3) {
+            const cx = feasible.reduce((a, p) => a + p.x, 0) / feasible.length;
+            const cy = feasible.reduce((a, p) => a + p.y, 0) / feasible.length;
+            feasible.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
 
-          // Optimal Point Highlight
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            feasible.forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(toX(pt.x), toY(pt.y));
+              else ctx.lineTo(toX(pt.x), toY(pt.y));
+            });
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (feasible.length === 2) {
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(toX(feasible[0].x), toY(feasible[0].y));
+            ctx.lineTo(toX(feasible[1].x), toY(feasible[1].y));
+            ctx.stroke();
+          }
+
           ctx.beginPath();
           ctx.arc(toX(best.x), toY(best.y), 6.5, 0, Math.PI * 2);
           ctx.fillStyle = '#fbbf24';
@@ -2419,11 +2979,16 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
       }
 
       function solveNdSimplex() {
+        const box = document.getElementById('lpNdResultBox');
         const c = [1, 2, 3, 4].map(i => parseFloat(document.getElementById(`ndC${i}`)?.value) || 0);
         const A = [1, 2, 3].map(r => [1, 2, 3, 4].map(col => parseFloat(document.getElementById(`ndA${r}${col}`)?.value) || 0));
-        const b = [1, 2, 3].map(r => Math.max(0, parseFloat(document.getElementById(`ndB${r}`)?.value) || 0));
+        const b = [1, 2, 3].map(r => parseFloat(document.getElementById(`ndB${r}`)?.value) || 0);
 
-        // Build Simplex Tableau (3 constraints + 1 objective row, 4 vars + 3 slacks + RHS)
+        if (b.some(rhs => rhs < -1e-9)) {
+          if (box) box.innerHTML = `<div class="text-rose-400 font-bold">INFEASIBLE TABLEAU: Negative RHS bᵢ &lt; 0 detected in standard Ax ≤ b form.</div>`;
+          return;
+        }
+
         const m = 3, n = 4;
         const tab = Array.from({ length: m + 1 }, () => Array(n + m + 1).fill(0));
         for (let i = 0; i < m; i++) {
@@ -2434,13 +2999,17 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         for (let j = 0; j < n; j++) tab[m][j] = -c[j];
 
         const basis = [n, n + 1, n + 2];
-        let iter = 0;
-        while (iter++ < 40) {
+        const MAX_PIVOTS = 100;
+        let iter = 0, status = 'NON_CONVERGENT';
+        while (iter < MAX_PIVOTS) {
           let enterCol = -1, minVal = -1e-9;
           for (let j = 0; j < n + m; j++) {
             if (tab[m][j] < minVal) { minVal = tab[m][j]; enterCol = j; }
           }
-          if (enterCol === -1) break;
+          if (enterCol === -1) {
+            status = 'OPTIMAL';
+            break;
+          }
           let leaveRow = -1, minRatio = Infinity;
           for (let i = 0; i < m; i++) {
             if (tab[i][enterCol] > 1e-9) {
@@ -2448,7 +3017,11 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
               if (ratio < minRatio) { minRatio = ratio; leaveRow = i; }
             }
           }
-          if (leaveRow === -1) break;
+          if (leaveRow === -1) {
+            status = 'UNBOUNDED';
+            break;
+          }
+          iter++;
           const piv = tab[leaveRow][enterCol];
           for (let j = 0; j <= n + m; j++) tab[leaveRow][j] /= piv;
           for (let i = 0; i <= m; i++) {
@@ -2460,6 +3033,15 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           basis[leaveRow] = enterCol;
         }
 
+        if (status === 'UNBOUNDED') {
+          if (box) box.innerHTML = `<div class="text-amber-300 font-bold text-sm">UNBOUNDED LP: Entering variable has no positive constraint coefficients (Z → +∞).</div>`;
+          return;
+        }
+        if (status !== 'OPTIMAL') {
+          if (box) box.innerHTML = `<div class="text-rose-400 font-bold text-sm">PIVOT LIMIT REACHED (${MAX_PIVOTS} iterations): Optimality not confirmed (possible degeneracy/cycling).</div>`;
+          return;
+        }
+
         const xSol = Array(n).fill(0);
         basis.forEach((varIdx, rowIdx) => {
           if (varIdx < n) xSol[varIdx] = tab[rowIdx][n + m];
@@ -2467,10 +3049,9 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         const zOpt = tab[m][n + m];
         const shadowPrices = [0, 1, 2].map(i => tab[m][n + i]);
 
-        const box = document.getElementById('lpNdResultBox');
         if (box) {
           box.innerHTML = `
-            <div class="text-emerald-300 font-bold text-sm">OPTIMAL OBJECTIVE Z* = ${fmt(zOpt, 2)} (${iter - 1} Pivots)</div>
+            <div class="text-emerald-300 font-bold text-sm">OPTIMAL OBJECTIVE Z* = ${fmt(zOpt, 2)} (${iter} Pivots)</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
               ${xSol.map((v, i) => `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2"><span class="text-slate-400">x${i + 1}*:</span> <strong class="text-sky-300">${fmt(v, 2)}</strong></div>`).join('')}
             </div>
@@ -2513,9 +3094,25 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
           if (!PRESET_DATASETS[key]) return;
           appData.name = PRESET_DATASETS[key].name;
           appData.rows = JSON.parse(JSON.stringify(PRESET_DATASETS[key].rows));
+          appData.targetKpi = '';
+          appData.groupCol = '';
+          const scenInput = document.getElementById('olsScenarioXInput');
+          if (scenInput) delete scenInput.dataset.boundCol;
           refreshAllActive();
           showToast(`LOADED PRESET: ${appData.name}`);
         });
+      });
+
+      document.getElementById('resetSessionBtn')?.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        appData.name = PRESET_DATASETS.saas.name;
+        appData.rows = JSON.parse(JSON.stringify(PRESET_DATASETS.saas.rows));
+        appData.targetKpi = '';
+        appData.groupCol = '';
+        const scenInput = document.getElementById('olsScenarioXInput');
+        if (scenInput) delete scenInput.dataset.boundCol;
+        refreshAllActive();
+        showToast('SESSION RESET TO DEFAULT BENCHMARK');
       });
 
       document.getElementById('csvFileInput')?.addEventListener('change', e => {
@@ -2523,19 +3120,22 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          const lines = String(ev.target?.result || '').split(/\r?\n/).filter(l => l.trim());
-          if (lines.length < 2) return;
-          const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+          const records = parseCsvRfc4180(String(ev.target?.result || ''));
+          if (records.length < 2) { showToast('INVALID OR EMPTY CSV'); return; }
+          const headers = records[0].map((h, i) => h || `Col_${i + 1}`);
           appData.name = file.name.replace(/\.csv$/i, '');
-          appData.rows = lines.slice(1).map(line => {
-            const parts = line.split(',');
+          appData.rows = records.slice(1).map(parts => {
             const obj = {};
             headers.forEach((h, i) => {
-              const raw = (parts[i] ?? '').trim().replace(/^"|"$/g, '');
+              const raw = (parts[i] ?? '').trim();
               obj[h] = raw !== '' && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
             });
             return obj;
           });
+          appData.targetKpi = '';
+          appData.groupCol = '';
+          const scenInput = document.getElementById('olsScenarioXInput');
+          if (scenInput) delete scenInput.dataset.boundCol;
           refreshAllActive();
           showToast(`IMPORTED CSV (${appData.rows.length} ROWS)`);
         };
@@ -2549,9 +3149,15 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         const name = (document.getElementById('newColNameInput')?.value || '').trim().replace(/\s+/g, '_');
         const formula = (document.getElementById('newColFormulaInput')?.value || '').trim();
         if (!name || !formula) { showToast('ENTER COLUMN NAME & FORMULA'); return; }
-        appData.rows.forEach(r => { r[name] = evaluateFormulaSafe(formula, r); });
-        refreshAllActive();
-        showToast(`ADDED DERIVED COLUMN [${name}]`);
+        try {
+          const evaluator = validateAndCompileFormula(formula, appData.cols);
+          const computed = appData.rows.map(r => evaluator(r));
+          appData.rows.forEach((r, idx) => { r[name] = computed[idx]; });
+          refreshAllActive();
+          showToast(`ADDED DERIVED COLUMN [${name}]`);
+        } catch (err) {
+          showToast(`FORMULA ERROR: ${err.message}`);
+        }
       });
 
       document.getElementById('dataGridBody')?.addEventListener('blur', e => {
@@ -2571,23 +3177,125 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
       });
 
       document.getElementById('downloadCsvBtn')?.addEventListener('click', () => {
-        const csv = [appData.cols.join(','), ...appData.rows.map(r => appData.cols.map(c => r[c] ?? '').join(','))].join('\n');
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${appData.name}.csv`;
-        a.click();
+        const headerLine = appData.cols.map(encodeCsvField).join(',');
+        const bodyLines = appData.rows.map(r => appData.cols.map(c => encodeCsvField(r[c])).join(','));
+        const csv = [headerLine, ...bodyLines].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        triggerBlobDownload(blob, `${appData.name}.csv`);
+        showToast('EXPORTED RFC-4180 CSV');
       });
 
       document.getElementById('exportAuditReportBtn')?.addEventListener('click', () => {
         const m = computeColumnMoments(appData.rows.map(r => r[appData.targetKpi]));
-        const md = `# FS Creative Corner // STAT-LAB Executive Analytics Brief\n- **Dataset**: ${appData.name} (${appData.rows.length} rows × ${appData.cols.length} cols)\n- **Target KPI**: ${appData.targetKpi}\n- **Mean ± SD**: ${fmt(m.mean, 3)} ± ${fmt(m.sd, 3)}\n- **Median (IQR)**: ${fmt(m.median, 3)} (${fmt(m.iqr, 3)})\n`;
-        const blob = new Blob([md], { type: 'text/markdown' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `FS_STATLAB_${appData.name}_audit_brief.md`;
-        a.click();
-        showToast('EXPORTED MARKDOWN AUDIT BRIEF');
+        const ols = computeOlsSummary();
+        const corr = computeCorrelationAndVif();
+        const seg = computeGroupInferenceSummary();
+        const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+
+        const schemaRows = appData.cols.map(col => {
+          const isNum = appData.numericCols.includes(col);
+          let missing = 0;
+          const uniq = new Set();
+          appData.rows.forEach(r => {
+            if (r[col] === '' || r[col] === null || r[col] === undefined || Number.isNaN(r[col])) missing++;
+            else uniq.add(String(r[col]));
+          });
+          let summary = '—';
+          if (isNum) {
+            const cm = computeColumnMoments(appData.rows.map(r => r[col]));
+            summary = `[${fmt(cm.min, 2)} .. ${fmt(cm.max, 2)}] | Mean=${fmt(cm.mean, 2)}, SD=${fmt(cm.sd, 2)}`;
+          } else {
+            const counts = {};
+            appData.rows.forEach(r => { counts[r[col]] = (counts[r[col]] || 0) + 1; });
+            const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+            summary = top ? `Mode: "${top[0]}" (${top[1]}/${appData.rows.length})` : '—';
+          }
+          return `| \`${col}\` | ${isNum ? 'FLOAT64' : 'CATEGORY'} | ${missing} | ${uniq.size} | ${summary} |`;
+        }).join('\n');
+
+        let olsSection = '_Insufficient complete observations for polynomial regression._';
+        if (ols) {
+          olsSection = [
+            `- **Model Specification:** Degree $d = ${ols.degree}$ Householder QR-OLS (\`${ols.xCol}\` $\\rightarrow$ \`${ols.yCol}\`, $n = ${ols.pairs.length}$)`,
+            `- **Fitted Equation:** $\\hat{Y} = ${ols.terms}$`,
+            `- **Goodness of Fit:** $R^2 = ${fmt(ols.fit.r2, 4)}$ | Adjusted $R^2 = ${fmt(ols.fit.adjR2, 4)}$ | $\\text{RMSE} = ${fmt(ols.sResid, 3)}$`,
+            ols.scenEval
+              ? `- **Scenario Forecast ($X_0 = ${fmt(ols.x0, 2)}$):** $\\hat{Y}_0 = ${fmt(ols.scenEval.yHat, 3)}$ | 95% Mean CI: $[${fmt(ols.scenEval.yHat - ols.scenEval.meanMargin, 2)},\\; ${fmt(ols.scenEval.yHat + ols.scenEval.meanMargin, 2)}]$ | 95% Prediction PI: $[${fmt(ols.scenEval.yHat - ols.scenEval.predMargin, 2)},\\; ${fmt(ols.scenEval.yHat + ols.scenEval.predMargin, 2)}]$`
+              : ''
+          ].filter(Boolean).join('\n');
+        }
+
+        let vifSection = '_Multicollinearity check requires at least 2 non-collinear numeric variables._';
+        if (corr && corr.vifs) {
+          vifSection = corr.vifs.map(({ col, vif }) => {
+            const status = vif > 10 ? 'High Collinearity' : vif > 5 ? 'Moderate Collinearity' : 'Low / Healthy';
+            return `| \`${col}\` | ${fmt(vif, 2)} | ${status} |`;
+          }).join('\n');
+          vifSection = `| Variable | VIF | Diagnostic |\n| :--- | :---: | :--- |\n${vifSection}`;
+        }
+
+        let segSection = '_No categorical grouping column active or fewer than 2 groups with $n \\ge 2$._';
+        if (seg) {
+          if (seg.type === 'ttest') {
+            segSection = `- **Test:** Welch Two-Sample $t$-Test on \`${seg.metric}\` by \`${seg.gCol}\`\n- **Group Means:** \`${seg.keys[0]}\` ($\\mu = ${fmt(seg.m1.mean, 2)}, n = ${seg.m1.n}$) vs. \`${seg.keys[1]}\` ($\\mu = ${fmt(seg.m2.mean, 2)}, n = ${seg.m2.n}$)\n- **Result:** $\\Delta = ${fmt(seg.diff, 3)}$, $t(${fmt(seg.df, 1)}) = ${fmt(seg.tStat, 3)}$, **$p = ${seg.pVal < 0.0001 ? seg.pVal.toExponential(2) : fmt(seg.pVal, 4)}$** (${seg.pVal < 0.05 ? 'Statistically Significant at $\\alpha = 0.05$' : 'Not Significant at $\\alpha = 0.05$'})`;
+          } else {
+            segSection = `- **Test:** One-Way ANOVA on \`${seg.metric}\` across ${seg.groupStats.length} groups of \`${seg.gCol}\`\n- **Group Breakdown:** ${seg.groupStats.map(g => `\`${g.name}\` ($\\mu = ${fmt(g.mean, 2)}, n = ${g.n}$)`).join('; ')}\n- **Result:** $F(${seg.df1}, ${seg.df2}) = ${fmt(seg.fStat, 3)}$, **$p = ${seg.pVal < 0.0001 ? seg.pVal.toExponential(2) : fmt(seg.pVal, 4)}$**, $\\eta^2 = ${fmt(seg.etaSq, 3)}$`;
+          }
+        }
+
+        const md = `# FS Creative Corner // STAT-LAB Executive Analytics Report
+
+**Generated:** ${timestamp}  
+**Dataset:** \`${appData.name}\` (${appData.rows.length} rows × ${appData.cols.length} columns)  
+**Primary Target KPI:** \`${appData.targetKpi}\`  
+**Engine:** FS Creative Corner STAT-LAB PRO v3.9 (Householder QR-OLS • Float64)
+
+---
+
+## 1. Executive Target KPI Summary (\`${appData.targetKpi}\`)
+
+| Metric | Value |
+| :--- | :--- |
+| **Sample Size ($n$)** | ${m.n} |
+| **Parametric Mean $\\pm$ SD** | ${fmt(m.mean, 3)} $\\pm$ ${fmt(m.sd, 3)} |
+| **Non-Parametric Median (IQR)** | ${fmt(m.median, 3)} (${fmt(m.iqr, 3)}) |
+| **Min / Max Bounds** | ${fmt(m.min, 3)} .. ${fmt(m.max, 3)} |
+| **Sample Skewness ($\\gamma_1$)** | ${fmt(m.skew, 3)} |
+
+---
+
+## 2. Schema & Data Quality Audit
+
+| Column | Type | Missing | Unique | Distribution Bounds / Mode |
+| :--- | :---: | :---: | :---: | :--- |
+${schemaRows}
+
+---
+
+## 3. Householder QR Polynomial Regression & Scenario Forecast
+
+${olsSection}
+
+---
+
+## 4. Multicollinearity Diagnostics (Variance Inflation Factors)
+
+${vifSection}
+
+---
+
+## 5. Segment Hypothesis Inference
+
+${segSection}
+
+---
+
+*Report generated locally in-browser via **FS Creative Corner // STAT-LAB Decision Workbench**.*
+`;
+
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        triggerBlobDownload(blob, `FS_STATLAB_${appData.name}_Executive_Report.md`);
+        showToast('EXPORTED FULL EXECUTIVE REPORT (.MD)');
       });
 
       document.getElementById('copyPythonBtn')?.addEventListener('click', () => {
@@ -2597,10 +3305,9 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast('COPIED PYTHON SCRIPT TO CLIPBOARD');
+        showToast('COPIED LIVE PYTHON SCRIPT TO CLIPBOARD');
       });
 
-      // Page 02 & 03 Listeners
       document.getElementById('edaDistColSelect')?.addEventListener('change', renderEdaModule);
       document.getElementById('boxplotGroupToggle')?.addEventListener('change', renderEdaModule);
       ['olsXSelect', 'olsYSelect', 'polyDegreeSelect', 'olsScenarioXInput'].forEach(id => {
@@ -2626,6 +3333,7 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
 
       document.getElementById('distSelect')?.addEventListener('change', e => {
         distState.family = e.target.value;
+        syncCutoffSliderBounds(true);
         buildParameterSliders();
         generateMonteCarloSamples();
         distState.cltMeans = [];
@@ -2654,26 +3362,40 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         document.getElementById('htControlsBody')?.classList.toggle('opacity-40', !distState.htActive);
         renderDistModule();
       });
-      document.getElementById('htMu0Input')?.addEventListener('input', e => { distState.mu0 = parseFloat(e.target.value) || 0; renderDistModule(); });
-      document.getElementById('htMu1Input')?.addEventListener('input', e => { distState.mu1 = parseFloat(e.target.value) || 0; renderDistModule(); });
+      document.getElementById('htMu0Input')?.addEventListener('input', e => { distState.mu0 = parseFloat(e.target.value) || 0; syncCutoffSliderBounds(false); renderDistModule(); });
+      document.getElementById('htMu1Input')?.addEventListener('input', e => { distState.mu1 = parseFloat(e.target.value) || 0; syncCutoffSliderBounds(false); renderDistModule(); });
       document.getElementById('alphaSlider')?.addEventListener('input', e => { distState.alpha = parseFloat(e.target.value); renderDistModule(); });
       document.getElementById('xbarSlider')?.addEventListener('input', e => { distState.xbar = parseFloat(e.target.value); renderDistModule(); });
       document.getElementById('testStatType')?.addEventListener('change', e => { distState.testType = e.target.value; renderTestStatCalculator(); });
 
-      // Page 04 & 05 Listeners
       ['tsColSelect', 'tsModelSelect', 'tsHorizonInput'].forEach(id => {
         document.getElementById(id)?.addEventListener('change', renderTsModule);
         document.getElementById(id)?.addEventListener('input', renderTsModule);
       });
 
+      function setLpModeVisual(isNd) {
+        const btn2d = document.getElementById('lpMode2dBtn');
+        const btnNd = document.getElementById('lpModeNdBtn');
+        const activeCls = ['bg-emerald-500/20', 'border-emerald-500/50', 'text-emerald-200', 'font-bold'];
+        const idleCls = ['bg-slate-900', 'border-slate-700', 'text-slate-300', 'hover:text-white'];
+        if (btn2d && btnNd) {
+          btn2d.classList.remove(...(isNd ? activeCls : idleCls));
+          btn2d.classList.add(...(isNd ? idleCls : activeCls));
+          btnNd.classList.remove(...(isNd ? idleCls : activeCls));
+          btnNd.classList.add(...(isNd ? activeCls : idleCls));
+        }
+      }
+
       document.getElementById('lpMode2dBtn')?.addEventListener('click', () => {
         document.getElementById('lp2dContainer')?.classList.remove('hidden');
         document.getElementById('lpNdContainer')?.classList.add('hidden');
+        setLpModeVisual(false);
         solve2dLp();
       });
       document.getElementById('lpModeNdBtn')?.addEventListener('click', () => {
         document.getElementById('lp2dContainer')?.classList.add('hidden');
         document.getElementById('lpNdContainer')?.classList.remove('hidden');
+        setLpModeVisual(true);
         solveNdSimplex();
       });
       document.getElementById('solveLp2dBtn')?.addEventListener('click', solve2dLp);
@@ -2684,8 +3406,8 @@ print(f"Pearson r = {r_val:.4f} (p = {p_val:.4e}) | Quad Coeffs = {coeffs}")`;
         if (activeBtn) switchPage(activeBtn.dataset.page);
       });
 
-      // Boot sequence
       window.addEventListener('load', () => {
+        syncCutoffSliderBounds(true);
         buildParameterSliders();
         generateMonteCarloSamples();
         addCltMeansBatch(400);
