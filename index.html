@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FS Creative Corner // STAT-LAB Analytics &amp; Decision Workbench</title>
@@ -3418,5 +3422,14 @@ ${segSection}
       });
     })();
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('STAT-LAB SW registered'))
+        .catch((err) => console.error('SW registration failed:', err));
+    });
+  }
+</script>
 </body>
 </html>
